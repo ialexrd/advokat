@@ -43,7 +43,7 @@
     const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(update);}};
     addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);update();
   }
-  readingProgress();
-  if(document.hidden) document.addEventListener('visibilitychange',()=>{if(!document.hidden)start();},{once:true}); else start();
+  function init() { readingProgress(); if(document.hidden) document.addEventListener('visibilitychange',()=>{if(!document.hidden)start();},{once:true}); else start(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
   addEventListener('hashchange',restore);addEventListener('pageshow',e=>{if(e.persisted)restore();});motion.addEventListener('change',restore);
 })();

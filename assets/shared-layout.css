@@ -13,7 +13,7 @@
 .episode-photo{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:16px}
 
 .archive>section{margin-top:30px}.archive details{border-bottom:1px solid #ccd7e4;padding:13px 0}.archive summary{cursor:pointer;color:var(--accent);font-weight:500}.archive h4{font-weight:500;margin:16px 0 5px}.archive details p{margin-bottom:12px}#quiz[hidden],#quiz [hidden]{display:none}#quiz{background:var(--navy);color:white}#quiz h2+p{max-width:34ch}#quiz fieldset{border:0;padding:0;margin:9px 0}#quiz legend{font-size:23px;font-weight:500;margin-bottom:12px}#quiz label{display:block;background:white;color:var(--ink);border:1px solid #bbc7d5;margin:5px 0;border-radius:8px;padding:10px;cursor:pointer}#quiz input{margin-right:10px;accent-color:var(--accent)}
-#quiz label:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.quiz-controls{display:flex;gap:10px;align-items:center;margin-top:16px}#quiz-back{background:white;border:1px solid var(--accent);color:var(--accent)}#quiz dl{margin:12px 0}#quiz dt{font-weight:500}#quiz dd{margin:0 0 8px}.quiz-link{display:inline-block;margin-top:12px;text-decoration:underline}
+#quiz label:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.quiz-controls{display:flex;gap:10px;align-items:center;margin-top:16px}#quiz dl{margin:12px 0}#quiz dt{font-weight:500}#quiz dd{margin:0 0 8px}.quiz-link{display:inline-block;margin-top:12px;text-decoration:underline}
 b, strong { font-weight: 500; }
 
 main {
@@ -83,7 +83,7 @@ main {
 .site-logo{display:block;flex:none;object-fit:contain}
 #quiz .kicker{color:#c0d9ff}
 #quiz label:has(input:checked){background:#e3efff;color:var(--ink)}
-#quiz-next,#quiz-send{border:1px solid #c0d9ff}
+
 .site-footer{display:grid;grid-template-columns:var(--columns);align-items:start;gap:24px var(--gutter);margin-top:12px;border-radius:24px;background:var(--navy);color:white}
 .site-footer .brand{text-decoration:none}.site-footer p{margin:14px 0;color:#d8eaff}
 .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -196,7 +196,7 @@ main {
 #contacts.contact-booking { display:grid; grid-template-columns:var(--columns); column-gap:var(--gutter); row-gap:24px; align-items:center; }
 .contact-intro p { max-width:35ch; }
 .contact-socials { display:flex; flex-wrap:wrap; gap:16px; }
-.contactbox .contact-socials a, .contactbox .booking-consent a {
+.contactbox .booking-consent a {
   display:inline; margin:0; font-size:inherit; letter-spacing:normal; text-decoration:underline; text-underline-offset:3px;
 }
 .contact-form { min-width:0; padding:clamp(18px,3vw,34px); border-radius:17px; background:white; color:var(--ink); }

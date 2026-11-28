@@ -131,7 +131,10 @@
       field.append(options);
       if (!skip) panel.append(counter);
       panel.append(field);
-      get('quiz-next').textContent = step === questions.length - 1 ? 'Проверить ответы' : 'Далее';
+      const next = get('quiz-next');
+      const arrow = next.querySelector('svg') || document.createElementNS(svgNamespace, 'svg');
+      if (!arrow.firstChild) { arrow.setAttribute('viewBox','0 0 24 24'); arrow.setAttribute('aria-hidden','true'); arrow.classList.add('bento-icon','button-icon'); const path = document.createElementNS(svgNamespace,'path'); path.setAttribute('d','M5 12h14m-7-7 7 7-7 7'); arrow.append(path); }
+      next.replaceChildren(document.createTextNode(step === questions.length - 1 ? 'Проверить ответы' : 'Далее'), arrow);
     }
   }
   function move(delta) {
