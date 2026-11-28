@@ -54,10 +54,10 @@
   .article-page .article-aside { grid-row: 1; }
 }
 
-.article-editorial{background:var(--color-surface);color:#131b26;border-radius:0 0 24px 24px;padding:var(--hero-pad)}
+.article-editorial{background:var(--color-surface);color:var(--color-text);border-radius:0 0 24px 24px;padding:var(--hero-pad)}
 .article-editorial .article-trail{color:#465567;margin-bottom:24px;line-height:1.4}
 .article-editorial .article-shell{margin:0;grid-template-columns:minmax(0,2.14fr) minmax(250px,1fr);gap:clamp(25px,3.6vw,52px)}
-.article-editorial .article-prose{padding:0;border-radius:0;line-height:1.56}
+.article-editorial .article-prose{padding:0;border-radius:0;line-height:1.65}
 .article-editorial .editorial-intro{display:block;margin:0 0 28px;padding:10px 0 26px;background:none;color:inherit;border-radius:0;border-bottom:1px solid #dce2e9}
 .editorial-category{display:inline-block;padding:5px 14px;border-radius:40px;background:#eef1f5;color:var(--color-muted);font-size:13px}
 .editorial-intro h1{margin:22px 0 16px;font-size:clamp(32px,3.8vw,55px);font-weight:500;line-height:1.08;letter-spacing:-.045em;overflow-wrap:anywhere}
@@ -67,7 +67,7 @@
 .article-editorial .article-aside{padding-left:clamp(18px,2.5vw,34px);border-left:1px solid #e1e6ee;gap:var(--grid-gap)}
 .article-editorial .article-aside nav{padding:var(--card-pad);border:1px solid var(--color-border);border-radius:var(--radius-card);background:var(--color-surface-subtle)}
 .article-editorial .article-aside h2{font-size:23px;font-weight:500;line-height:1.2}
-.article-editorial .article-aside nav a{display:flex;justify-content:space-between;gap:12px;color:#18283c}
+.article-editorial .article-aside nav a{display:flex;justify-content:space-between;gap:12px;color:var(--color-text)}
 .article-editorial .article-aside nav a::after{content:"↗";font-size:16px}
 .article-editorial .article-adviser{background:var(--color-surface)}
 .article-editorial .article-adviser img{width:100px;height:134px;background:#f0f1f4;object-position:50% 23%;margin-left:12px}
@@ -78,5 +78,4 @@
 .article-editorial .article-adviser > :not(img){position:relative;overflow-wrap:anywhere}
 .article-editorial .article-aside .editorial-consult{background:var(--color-navy);color:white}
 .editorial-consult p{color:#e4edf7;margin:0 0 14px}
-.editorial-consult a{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;min-height:44px;border-radius:9px;background:white;color:var(--color-navy);text-align:center}
 @media(max-width:800px){.article-editorial .article-shell{grid-template-columns:minmax(0,1fr)}.article-editorial .article-aside{grid-row:auto;padding:0;border:0}}
