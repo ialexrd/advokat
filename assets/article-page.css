@@ -1,6 +1,53 @@
 .article-trail { display: flex; flex-wrap: wrap; gap: 9px; color: #174779; font-size: 14px; }
 .article-trail a { text-decoration: underline; text-underline-offset: 3px; }
 
+.article-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 2.35fr) minmax(245px, 1fr);
+  gap: 14px;
+  padding: 14px;
+  border-radius: 0 0 24px 24px;
+  background: #f5f7fb;
+  color: var(--ink);
+}
+
+.article-cover-main { display: grid; gap: 14px; min-width: 0; }
+.article-cover-copy {
+  padding: clamp(20px, 3vw, 38px);
+  border-radius: 20px;
+  background: linear-gradient(90deg, #fff 0%, #ffffffed 55%, #ffffff25), url("article-gavel.jpg") right center / cover #fff;
+}
+.article-cover h1 { margin: 14px 0; max-width: 22ch; font-size: clamp(30px, 3.3vw, 48px); font-weight: 600; line-height: 1.1; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.article-cover-copy > p { max-width: 62ch; color: #354962; }
+.article-cover .actions { flex-wrap: wrap; gap: 10px; }
+.article-cover .actions a { display: inline-flex; min-height: 44px; align-items: center; padding: 10px 16px; border-radius: 24px; line-height: 1.25; }
+.article-cover .actions .button { background: var(--navy); color: white; }
+.article-cover .actions .article-question { border: 1px solid var(--navy); background: #fffffff2; }
+.article-cover-info { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; }
+.article-cover-topics, .article-cover-meta { padding: 18px; border-radius: 18px; background: #eaf0f8; }
+.article-cover-topics h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.2; letter-spacing: -.025em; }
+.article-cover-topics ul { margin: 0; padding-left: 20px; }
+.article-cover-topics li + li { margin-top: 6px; }
+.article-cover-topics a:hover, .article-cover-meta a:hover { text-decoration: underline; }
+.article-cover-meta { display: grid; align-content: center; gap: 8px; background: #fff; }
+.article-cover-meta span { color: #354962; font-size: 14px; }
+.article-cover-meta strong { font-size: 21px; }
+.article-cover-portrait { display: flex; flex-direction: column; margin: 0; overflow: hidden; border-radius: 20px; background: #e7eaf0; }
+.article-cover-portrait img { display: block; flex: 1; width: 100%; min-height: 0; height: 0; object-fit: cover; object-position: 79% center; }
+.article-cover-portrait figcaption { padding: 18px 20px; border-left: 2px solid #c6a85f; background: var(--navy); color: #fff; }
+.article-cover-portrait strong, .article-cover-portrait small { display: block; }
+.article-cover-portrait small { margin-top: 6px; color: #e4efff; }
+
+@media (max-width: 800px) {
+  .article-cover { grid-template-columns: minmax(0, 1fr); }
+  .article-cover-portrait { display: grid; grid-template-columns: 104px minmax(0, 1fr); background: var(--navy); }
+  .article-cover-portrait img { height: 100%; background: #e7eaf0; }
+}
+@media (max-width: 540px) {
+  .article-cover-copy { background-image: linear-gradient(90deg, #fffffff7, #ffffffc9), url("article-gavel.jpg"); }
+  .article-cover-info { grid-template-columns: minmax(0, 1fr); }
+}
+
 .article-page .article-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 310px);
