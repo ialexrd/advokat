@@ -79,16 +79,16 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #15385e;
+  color: var(--color-primary);
   font: inherit;
   font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
-.article-filters button:hover { background: #eef4fd; }
-.article-filters button[aria-pressed="true"] { background: #daebfc; font-weight: 600; }
-.article-filters button span { padding: 2px 6px; border-radius: 12px; background: #e7effa; }
+.article-filters button:hover { background: var(--color-surface-accent); }
+.article-filters button[aria-pressed="true"] { background: var(--color-surface-accent); font-weight: 600; }
+.article-filters button span { padding: 2px 6px; border-radius: 12px; background: var(--color-surface-accent); }
 .article-filters button:focus-visible { outline: 2px solid #245e98; outline-offset: 2px; }
 .article-count { min-height: 25px; margin-bottom: 10px; color: var(--color-muted); font-size: 14px; }
 .article-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -115,7 +115,7 @@
 .article-category { padding: 3px 9px; border-radius: 14px; background: #dcecff; color: var(--color-primary); font-size: 12px; line-height: 1.3; }
 .article-card h2 { margin: 9px 0 7px; font-size: clamp(18px, 1.36vw, 22px); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .article-card p { margin-bottom: 12px; color: var(--color-muted); font-size: 15px; line-height: 1.5; }
-.article-card .article-read { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: auto; color: var(--color-primary); font-size: 15px; font-weight: 600; }
+.article-card .article-read { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--button-compact); margin-top: auto; color: var(--color-primary); font-size: var(--font-button); font-weight: 600; }
 .article-card a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 1120px) {
@@ -128,7 +128,7 @@
   .articles-banner > p { max-width: 58ch; }
   .articles-catalog { grid-template-columns: minmax(0, 1fr); }
   .article-filters ul { display: flex; flex-wrap: wrap; }
-  .article-filters button { background: #f1f6fc; }
+  .article-filters button { background: var(--color-surface-accent); }
 }
 
 @media (max-width: 520px) {

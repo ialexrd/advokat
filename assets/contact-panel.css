@@ -2,8 +2,8 @@
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: stretch;
-  gap: 12px;
-  padding: 12px;
+  gap: var(--grid-gap);
+  padding: var(--grid-gap);
   background: var(--color-surface-subtle);
   color: var(--ink);
   box-shadow: 0 10px 34px #1a477b12;
@@ -21,46 +21,28 @@
 .contact-panel .contact-intro > a {
   max-width: 100%;
   margin: 24px 0 12px;
-  padding: 10px 16px;
-  border-radius: 24px;
-  background: white;
-  color: #0a2748;
-  font-size: clamp(18px, 2vw, 27px);
-  font-weight: 600;
 }
-.contact-panel .contact-intro > a:hover { background: #e8f2ff; }
 #contacts.contact-panel .contact-socials { gap: 8px; }
 #contacts.contact-panel .contact-socials a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
   margin: 0;
-  padding: 7px 12px;
-  border: 1px solid #a6bfdc;
-  border-radius: 24px;
-  background: #0a2748cc;
-  color: white;
-  font-size: 14px;
   text-decoration: none;
 }
 .contact-panel .contact-socials img { width: 20px; height: 20px; }
 .contact-panel-right { min-width: 0; display: grid; gap: 12px; }
 #contacts.contact-panel .contact-form { padding: clamp(18px, 2.6vw, 30px); color: var(--ink); box-shadow: 0 6px 20px #26518612; }
 .contact-panel .contact-form h3 { font-size: clamp(21px, 2.25vw, 30px); line-height: 1.15; font-weight: 600; }
-.contact-panel .booking-field { font-size: 15px; }
-.contact-panel .booking-field :is(input, textarea) { background: var(--color-surface-subtle); border-color: #b9cbe1; border-radius: 11px; }
+.contact-panel .booking-field { font-size:var(--font-card); }
+.contact-panel .booking-field :is(input, textarea) { background: var(--color-surface-subtle);  }
 .contact-panel .booking-field :is(input, textarea)::placeholder { color: #526781; }
-.contact-form-actions { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: center; }
-.contact-panel .contact-form-actions .booking-submit { background: var(--color-primary); font-weight: 600; }
+.contact-form-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: start; }
 .contact-panel .contact-form-actions .booking-consent { margin: 0; min-width: 0; }
 #contacts.contact-panel .booking-consent a { color: var(--color-primary); }
-.contact-panel .booking-note { font-size: 13px; }
-.contact-panel-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.contact-panel .booking-note { font-size:var(--font-caption); }
+.contact-panel-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); margin: 0; padding: 0; list-style: none; }
 .contact-panel-steps li { padding: 14px; border-radius: 16px; background: var(--color-surface-accent); }
-.contact-panel-steps span { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 8px; border-radius: 9px; background: #d1e5f9; color: #124b82; font-size: 20px; }
-.contact-panel-steps strong { display: block; font-size: clamp(15px, 1.45vw, 20px); line-height: 1.17; }
-.contact-panel-steps p { margin-top: 6px; color: #3c5470; font-size: 14px; }
+.contact-panel-steps span { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 8px; border-radius: 9px; background: var(--color-highlight); color: var(--color-primary); font-size: 20px; }
+.contact-panel-steps strong { display: block; font-size: var(--font-h4); line-height: 1.4; }
+.contact-panel-steps p { margin-top: 6px; color: var(--color-muted); font-size: var(--font-card); }
 @media (max-width: 850px) {
   #contacts.contact-booking.contact-panel { grid-template-columns: minmax(0, 1fr); }
 }

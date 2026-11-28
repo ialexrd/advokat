@@ -22,12 +22,12 @@ dialog.booking[open] { animation: bento-dialog var(--motion-standard) var(--ease
 .quiz-step-transition { --enter-y: 0px; --enter-x: var(--motion-distance-sm); animation: bento-enter var(--motion-quiz) var(--ease-out); }
 .quiz-step-transition[data-direction="back"] { --enter-x: calc(-1 * var(--motion-distance-sm)); }
 
-:is(.button,.booking-submit,.service-action,.editorial-consult a,.quiz-controls button) {
+:is(.button,.booking-submit,.service-action,.about-button,.editorial-consult a,.quiz-controls button,.quiz-controls a,.episodes a,.mobile-call,.contact-intro > a,.contact-socials a,#quiz-contact-submit) {
   transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), transform var(--motion-instant);
 }
-:is(.button,.booking-submit,.service-action,.editorial-consult a,.quiz-controls button):active { transform: scale(var(--motion-press-scale)); }
-:is(.booking-submit,#quiz-next):hover { background-color: var(--color-primary-hover); }
-:is(.booking-submit,#quiz-next):active { background-color: var(--color-primary-active); }
+:is(.button,.booking-submit,.service-action,.about-button,.editorial-consult a,.quiz-controls button,.quiz-controls a,.episodes a,.mobile-call,.contact-intro > a,.contact-socials a,#quiz-contact-submit):active { transform: scale(var(--motion-press-scale)); }
+
+
 .booking-field :is(input,textarea) { transition: border-color var(--motion-fast), outline-color var(--motion-fast); }
 :is(.faq,.article-prose) details[open] > :not(summary) { --enter-y: 0px; animation: bento-enter var(--motion-standard) var(--ease-out); }
 
@@ -57,3 +57,13 @@ dialog.booking[open] { animation: bento-dialog var(--motion-standard) var(--ease
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-standard); }
 }
+
+@keyframes bento-photo { from { opacity:.65; scale:.98; } to { opacity:1; scale:1; } }
+.bento-hero-motion .office-photo { animation:bento-photo var(--motion-image) var(--ease-out) both; }
+@media (hover:hover) and (pointer:fine) {
+  :is(.button,.booking-submit,.service-action,.about-button,.editorial-consult a,.quiz-controls button,.quiz-controls a,.article-read,.contact-intro > a) .bento-icon { transition:translate var(--motion-fast) var(--ease-out); }
+  :is(.button,.booking-submit,.service-action,.about-button,.editorial-consult a,.quiz-controls button,.quiz-controls a,.article-read,.contact-intro > a):hover .bento-icon { translate:4px 0; }
+  .article-card-preview { transition:scale var(--motion-progress) var(--ease-out); }
+  .article-card:hover .article-card-preview { scale:var(--motion-image-scale); }
+}
+@media (prefers-reduced-motion:reduce) { .bento-hero-motion .office-photo { animation:none; } :is(.button,.booking-submit,.service-action,.about-button,.editorial-consult a,.quiz-controls button,.quiz-controls a,.article-read,.contact-intro > a):hover .bento-icon { translate:none; } }
