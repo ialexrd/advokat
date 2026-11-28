@@ -1,26 +1,17 @@
 .service-page {
-  --interior-pad: clamp(20px, 4vw, 54px);
-  --interior-panel-pad: clamp(20px, 2.6vw, 36px);
-  --interior-gap: clamp(16px, 1.65vw, 24px);
-  --interior-radius: 16px;
-  --interior-h1: clamp(32px, 3.2vw, 48px);
-  --interior-h2: clamp(24px, 2.35vw, 34px);
-  --interior-h3: clamp(19px, 1.7vw, 24px);
-  --interior-lead: clamp(16px, 1.35vw, 19px);
-  --interior-caption: 14px;
-  --interior-reading: 74ch;
+  --interior-reading: 72ch;
 }
 
 .service-page .hero { background: var(--navy); }
 
 .service-page .service-banner {
   min-height: 310px;
-  padding: 22px var(--inset) 30px;
-  border-top: 1px solid #c6a85f;
-  border-radius: 0 0 24px 24px;
+  padding: var(--hero-pad);
+  border-top: 1px solid var(--color-gold);
+  border-radius: 0 0 var(--radius-bento) var(--radius-bento);
   color: white;
   background:
-    linear-gradient(90deg, #0d2948 0%, #102e51 34%, #0e2948eb 53%, #0a203d12 81%),
+    linear-gradient(90deg, #0d2948 0%, var(--color-primary) 34%, #0e2948eb 53%, #0a203d12 81%),
     var(--navy) url("service-banner.jpg") right center / cover no-repeat;
 }
 
@@ -32,7 +23,7 @@
   border: 0;
   background: none;
   color: #e4edfa;
-  font-size: var(--interior-caption);
+  font-size: var(--font-caption);
 }
 
 .service-banner .breadcrumbs a {
@@ -60,7 +51,7 @@
 
 .service-page .service-banner h1 {
   margin: 8px 0 10px;
-  font-size: var(--interior-h1);
+  font-size: var(--font-h1);
   font-weight: 600;
   line-height: 1.06;
   letter-spacing: -.04em;
@@ -70,7 +61,7 @@
 .service-intro > p {
   max-width: 64ch;
   color: #eef4fc;
-  font-size: var(--interior-lead);
+  font-size: var(--font-lead);
   line-height: 1.5;
 }
 
@@ -84,7 +75,7 @@
   max-width: 100%;
   padding: 10px 16px;
   border-radius: 12px;
-  background: #f8faff;
+  background: var(--color-surface-subtle);
   color: var(--navy);
   font-size: 15px;
   line-height: 1.25;
@@ -99,9 +90,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 12px 0 24px;
   padding: 14px 0;
-  background: #f8faff;
+  background: var(--color-surface-subtle);
   border: 1px solid #dae3ef;
-  border-radius: var(--interior-radius);
+  border-radius: var(--radius-card);
 }
 
 .section-shortcuts a {
@@ -133,12 +124,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1.89fr) minmax(0, 1fr);
   align-items: start;
-  gap: var(--interior-gap);
+  gap: var(--grid-gap);
 }
 
 .service-page #content {
-  padding: var(--interior-panel-pad);
-  border-radius: var(--interior-radius);
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
   background: white;
   color: var(--ink);
 }
@@ -163,7 +154,7 @@
 
 .service-page #content :is(.box, .grid article) h2 {
   margin: 0 0 12px;
-  font-size: var(--interior-h2);
+  font-size: var(--font-h2);
   font-weight: 600;
   line-height: 1.16;
   letter-spacing: -.032em;
@@ -188,7 +179,7 @@
 
 .service-page #content .related-services h3 {
   margin: 0 0 12px;
-  font-size: var(--interior-h3);
+  font-size: var(--font-h3);
   line-height: 1.2;
   letter-spacing: -.02em;
 }
@@ -207,7 +198,7 @@
   border-radius: 10px;
   background: #f4f8fd;
   color: #15385e;
-  font-size: var(--interior-caption);
+  font-size: var(--font-caption);
   line-height: 1.4;
   text-decoration: none;
 }
@@ -218,7 +209,7 @@
 
 .consult-card, .service-outline {
   padding: clamp(18px, 2vw, 28px);
-  border-radius: var(--interior-radius);
+  border-radius: var(--radius-card);
 }
 
 .consult-card {
@@ -242,7 +233,7 @@
 
 .consult-card h2, .service-outline h2 {
   margin: 0 0 10px;
-  font-size: var(--interior-h3);
+  font-size: var(--font-h3);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -.025em;
@@ -263,7 +254,7 @@
 
 .service-outline {
   display: block;
-  background: #f8faff;
+  background: var(--color-surface-subtle);
   border: 1px solid #dce5ef;
 }
 .service-outline ul { margin: 0; padding: 0; list-style: none; }
@@ -275,7 +266,7 @@
   padding: 9px 0;
   border-radius: 0;
   color: #15385e;
-  font-size: var(--interior-caption);
+  font-size: var(--font-caption);
   line-height: 1.4;
 }
 .service-outline a:hover { background: transparent; text-decoration: underline; }
@@ -289,7 +280,7 @@
 @media (max-width: 740px) {
   .service-page .service-banner {
     min-height: 0;
-    padding: 17px var(--interior-pad) 24px;
+    padding: var(--hero-pad);
     background:
       linear-gradient(90deg, #0d2948 6%, #0d2948eb 58%, #0d2948af),
       var(--navy) url("service-banner.jpg") 77% center / cover no-repeat;

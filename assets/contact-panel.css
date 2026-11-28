@@ -4,7 +4,7 @@
   align-items: stretch;
   gap: 12px;
   padding: 12px;
-  background: #f8fbff;
+  background: var(--color-surface-subtle);
   color: var(--ink);
   box-shadow: 0 10px 34px #1a477b12;
 }
@@ -49,15 +49,15 @@
 #contacts.contact-panel .contact-form { padding: clamp(18px, 2.6vw, 30px); color: var(--ink); box-shadow: 0 6px 20px #26518612; }
 .contact-panel .contact-form h3 { font-size: clamp(21px, 2.25vw, 30px); line-height: 1.15; font-weight: 600; }
 .contact-panel .booking-field { font-size: 15px; }
-.contact-panel .booking-field :is(input, textarea) { background: #f9fbfe; border-color: #b9cbe1; border-radius: 11px; }
+.contact-panel .booking-field :is(input, textarea) { background: var(--color-surface-subtle); border-color: #b9cbe1; border-radius: 11px; }
 .contact-panel .booking-field :is(input, textarea)::placeholder { color: #526781; }
 .contact-form-actions { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: center; }
-.contact-panel .contact-form-actions .booking-submit { background: #0d4b86; font-weight: 600; }
+.contact-panel .contact-form-actions .booking-submit { background: var(--color-primary); font-weight: 600; }
 .contact-panel .contact-form-actions .booking-consent { margin: 0; min-width: 0; }
-#contacts.contact-panel .booking-consent a { color: #174779; }
+#contacts.contact-panel .booking-consent a { color: var(--color-primary); }
 .contact-panel .booking-note { font-size: 13px; }
 .contact-panel-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.contact-panel-steps li { padding: 14px; border-radius: 16px; background: linear-gradient(145deg, #f1f5fb, #e3edf9); }
+.contact-panel-steps li { padding: 14px; border-radius: 16px; background: var(--color-surface-accent); }
 .contact-panel-steps span { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 8px; border-radius: 9px; background: #d1e5f9; color: #124b82; font-size: 20px; }
 .contact-panel-steps strong { display: block; font-size: clamp(15px, 1.45vw, 20px); line-height: 1.17; }
 .contact-panel-steps p { margin-top: 6px; color: #3c5470; font-size: 14px; }

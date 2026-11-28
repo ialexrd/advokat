@@ -1,0 +1,60 @@
+@font-face {
+  font-family: Inter;
+  src: url("fonts/inter-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --color-navy: #0B213A; --color-primary: #123B65; --color-gold: #C6A15B;
+  --color-bg: #EEF2F6; --color-surface: #FFFFFF; --color-surface-accent: #EAF1F8;
+  --color-border: #D5E1EF; --color-surface-subtle: #F6F8FB; --color-highlight: #DCE9F7;
+  --color-text: #10243B; --color-muted: #43566D; --color-on-dark: #FFFFFF;
+  --color-primary-hover: #194D80; --color-primary-active: #0B213A;
+  --color-disabled-bg: #DCE3EB; --color-disabled-text: #64748B;
+  --color-field-border: #7589A0;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-h1-home: clamp(2.375rem, 1.83333rem + 2.40741vw, 4rem);
+  --font-h1: clamp(2rem, 1.50000rem + 2.22222vw, 3.5rem);
+  --font-h2: clamp(1.75rem, 1.58333rem + 0.74074vw, 2.25rem);
+  --font-h3: clamp(1.375rem, 1.33333rem + 0.18519vw, 1.5rem);
+  --font-h4: clamp(1.125rem, 1.08333rem + 0.18519vw, 1.25rem);
+  --font-lead: clamp(1.125rem, 1.08333rem + 0.18519vw, 1.25rem);
+  --font-body: clamp(1rem, 0.95833rem + 0.18519vw, 1.125rem);
+  --font-card: 1rem; --font-button: 1rem; --font-menu: .9375rem;
+  --font-caption: .875rem; --font-overline: .8125rem;
+  --radius-bento: 32px; --radius-card: 24px; --radius-media: 16px;
+  --radius-icon: 12px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-20: 80px;
+  --layout-max: 1520px; --layout-edge: clamp(24px, 2vw, 32px);
+  --grid-gap: 16px; --section-gap: 24px; --card-pad: clamp(24px, 2vw, 32px); --hero-pad: 48px;
+  --button-height: 52px; --button-compact: 44px; --button-pad-x: 24px; --field-height: 52px;
+  --shadow-card: 0 6px 20px rgb(11 33 58 / 5%);
+  --shadow-hover: 0 10px 25px rgb(11 33 58 / 9%);
+  --motion-instant: 100ms; --motion-fast: 180ms; --motion-menu: 250ms;
+  --motion-standard: 300ms; --motion-quiz: 350ms; --motion-progress: 450ms;
+  --motion-reveal: 600ms; --motion-hero: 800ms; --motion-image: 900ms; --motion-stagger: 80ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-standard: cubic-bezier(.4, 0, .2, 1);
+  --motion-distance: 24px; --motion-distance-sm: 12px; --motion-hover-lift: -4px;
+  --motion-press-scale: .97; --motion-image-scale: 1.03;
+}
+@media (max-width: 740px) {
+  :root {
+    --layout-edge: 16px; --grid-gap: 12px; --section-gap: 16px;
+    --card-pad: 20px; --hero-pad: 24px; --font-menu: 1rem;
+    --motion-distance: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-instant: 0ms; --motion-fast: 0ms; --motion-menu: 0ms;
+    --motion-standard: 0ms; --motion-quiz: 0ms; --motion-progress: 0ms;
+    --motion-reveal: 0ms; --motion-hero: 0ms; --motion-image: 0ms; --motion-stagger: 0ms;
+    --motion-distance: 0px; --motion-distance-sm: 0px; --motion-hover-lift: 0px;
+    --motion-press-scale: 1; --motion-image-scale: 1;
+  }
+  html { scroll-behavior: auto; }
+
+}

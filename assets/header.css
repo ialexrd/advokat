@@ -6,8 +6,8 @@
   padding: 14px clamp(24px, 4vw, 56px);
   border-radius: 24px 24px 0 0;
   color: white;
-  background: #0a203d;
-  font: 16px/1.45 Arial, sans-serif;
+  background: var(--color-navy);
+  font: 16px/1.45 var(--font-sans);
 }
 .site-header a { text-decoration: none; }
 .site-header .brand { display: flex; align-items: center; gap: 12px; font-weight: 500; line-height: 1.05; }
@@ -30,8 +30,8 @@
 .site-header .socials a { justify-content: center; width: 40px; height: 44px; }
 .site-header .phone { font-size: 14px; font-weight: 500; white-space: nowrap; }
 .site-header .menu-toggle { display: none; }
-.site-header :is(a, button):focus-visible { outline: 3px solid #e49922; outline-offset: 3px; }
-@media (min-width: 741px) and (max-width: 1050px) {
+.site-header :is(a, button):focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+@media (min-width: 741px) and (max-width: 1200px) {
   .site-header { flex-wrap: wrap; }
   .site-header nav { order: 3; width: 100%; justify-content: center; }
 }
@@ -53,12 +53,12 @@
   .site-header #header-menu.is-open { display: grid; gap: 12px; }
   .site-header nav {
     display: flex;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap;
     width: 100%;
     margin: 0;
     border-radius: 12px;
-    overflow-x: auto !important;
-    overflow-y: visible;
+    overflow: visible;
+
     justify-content: flex-start;
     -webkit-overflow-scrolling: touch;
   }
@@ -116,10 +116,10 @@
   max-height: 72dvh;
   overflow: auto;
   padding: 14px;
-  border: 1px solid #d4e2f2;
+  border: 1px solid var(--color-border);
   border-radius: 15px;
   background: white;
-  color: #0d1d33;
+  color: var(--color-text);
   box-shadow: 0 12px 28px #0a203d29;
 }
 .site-header .services-grid a {
@@ -129,7 +129,7 @@
   font-size: 14px;
   white-space: normal;
 }
-.site-header .services-grid a:is(:hover, :focus-visible) { background: #edf4fc; }
+.site-header .services-grid a:is(:hover, :focus-visible) { background: var(--color-surface-accent); }
 .site-header .all-services { grid-column: 1 / -1; text-decoration: underline; }
 @media (max-width: 740px) {
   .site-header .services-menu:has(.services-trigger[aria-expanded="true"]) { grid-column: 1 / -1; }

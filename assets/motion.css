@@ -1,0 +1,59 @@
+@keyframes bento-enter {
+  from { opacity: var(--enter-opacity, 0); transform: translate(var(--enter-x, 0px), var(--enter-y, var(--motion-distance))); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+
+.bento-hero-motion :where(h1,.geo,.service-kind,.editorial-category,p,.actions,.service-action) {
+  --enter-opacity: 1;
+  --enter-y: 8px;
+  animation: bento-enter var(--motion-reveal) var(--ease-out) both;
+}
+.bento-hero-motion :is(.geo,.service-kind,.editorial-category) { animation-delay: 100ms; }
+.bento-hero-motion h1 { animation-duration: var(--motion-hero); animation-delay: 180ms; }
+.bento-hero-motion p { animation-delay: 320ms; }
+.bento-hero-motion :is(.actions,.service-action) { animation-delay: 440ms; }
+.bento-revealing { animation: bento-enter var(--motion-reveal) var(--ease-out) var(--enter-delay, 0ms) both; }
+.bento-revealing:focus-within, .bento-revealing:target { animation: none; }
+.site-header #header-menu.is-open, .site-header .services-dropdown:not([hidden]) {
+  --enter-y: 8px; animation: bento-enter var(--motion-menu) var(--ease-out);
+}
+dialog.booking[open] { animation: bento-dialog var(--motion-standard) var(--ease-out); }
+@keyframes bento-dialog { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
+.quiz-step-transition { --enter-y: 0px; --enter-x: var(--motion-distance-sm); animation: bento-enter var(--motion-quiz) var(--ease-out); }
+.quiz-step-transition[data-direction="back"] { --enter-x: calc(-1 * var(--motion-distance-sm)); }
+
+:is(.button,.booking-submit,.service-action,.editorial-consult a,.quiz-controls button) {
+  transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), transform var(--motion-instant);
+}
+:is(.button,.booking-submit,.service-action,.editorial-consult a,.quiz-controls button):active { transform: scale(var(--motion-press-scale)); }
+:is(.booking-submit,#quiz-next):hover { background-color: var(--color-primary-hover); }
+:is(.booking-submit,#quiz-next):active { background-color: var(--color-primary-active); }
+.booking-field :is(input,textarea) { transition: border-color var(--motion-fast), outline-color var(--motion-fast); }
+:is(.faq,.article-prose) details[open] > :not(summary) { --enter-y: 0px; animation: bento-enter var(--motion-standard) var(--ease-out); }
+
+@supports (interpolate-size: allow-keywords) {
+  :is(.faq,.article-prose) details::details-content {
+    block-size: 0;
+    overflow: clip;
+    interpolate-size: allow-keywords;
+    transition: block-size var(--motion-standard), content-visibility var(--motion-standard) allow-discrete;
+  }
+  :is(.faq,.article-prose) details[open]::details-content { block-size: auto; }
+}
+
+@media (hover:hover) and (pointer:fine) {
+  :is(.article-card,.service-tile) { transition: transform var(--motion-standard) var(--ease-out), box-shadow var(--motion-standard) var(--ease-out); }
+  :is(.article-card,.service-tile):hover { transform: translateY(var(--motion-hover-lift)); box-shadow: var(--shadow-hover); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .bento-hero-motion *, .bento-revealing, .quiz-step-transition,
+  .site-header #header-menu.is-open, .site-header .services-dropdown:not([hidden]), dialog.booking[open],
+  :is(.faq,.article-prose) details[open] > :not(summary) { animation: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-standard); }
+}

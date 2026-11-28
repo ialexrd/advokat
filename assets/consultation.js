@@ -32,7 +32,9 @@
     contactPhone = fields.querySelector('[name="phone"]');
     contactPhone.addEventListener('input', () => contactPhone.setCustomValidity(''));
   }
-  const categories = ['⚖', '§', '▤', '▥', '✓', '…'];
+  const categories = ['scale', 'shield', 'document', 'court', 'check', 'chat'];
+  const iconSprite = new URL('bento-icons.svg', document.currentScript.src);
+  const svgNamespace = 'http://www.w3.org/2000/svg';
   function telegramLink(contact = []) {
     const responses = questions.flatMap(([question], index) => answers[index] ? [question + ' — ' + answers[index]] : []);
     const message = ['Здравствуйте! Хочу обратиться за консультацией.', ...contact, ...responses];
@@ -41,25 +43,34 @@
 
   function render() {
     const finished = step === questions.length;
-    panel.replaceChildren();
+    const previousProgress = panel.querySelector('.quiz-progress');
+    for (const child of [...panel.children]) {
+      if (child !== previousProgress) child.remove();
+    }
     get('quiz-back').hidden = !step;
     get('quiz-next').hidden = finished;
     sendButton.hidden = !finished || Boolean(contactFields);
     if (skip) skip.hidden = finished;
     if (skip) {
-      const progress = document.createElement('div');
+      const progress = previousProgress || document.createElement('div');
       progress.className = 'quiz-progress';
       const current = Math.min(step + 1, questions.length);
-      const position = document.createElement('span');
+      const position = progress.children[0] || document.createElement('span');
       position.textContent = finished ? 'Проверка ответов' : 'Вопрос ' + current + ' из ' + questions.length;
-      const percentage = document.createElement('span');
+      const percentage = progress.children[1] || document.createElement('span');
       percentage.textContent = Math.round(current / questions.length * 100) + '%';
-      const bar = document.createElement('progress');
+      const track = progress.children[2] || document.createElement('div');
+      const bar = track.firstElementChild || document.createElement('progress');
+      track.className = 'quiz-progress-track';
+      track.style.setProperty('--progress-value', current / questions.length);
       bar.max = questions.length;
       bar.value = current;
       bar.setAttribute('aria-label', 'Положение в анкете');
-      progress.append(position, percentage, bar);
-      panel.append(progress);
+      if (!previousProgress) {
+        track.append(bar);
+        progress.append(position, percentage, track);
+        panel.append(progress);
+      }
     }
     if (finished) {
       const heading = document.createElement('h3');
@@ -104,7 +115,12 @@
           const icon = document.createElement('span');
           icon.className = 'quiz-option-icon';
           icon.setAttribute('aria-hidden', 'true');
-          icon.textContent = categories[index];
+          const svg = document.createElementNS(svgNamespace, 'svg');
+          svg.classList.add('bento-icon');
+          const use = document.createElementNS(svgNamespace, 'use');
+          use.setAttribute('href', iconSprite.href + '#' + categories[index]);
+          svg.append(use);
+          icon.append(svg);
           label.append(icon);
         }
         const text = document.createElement('span');
@@ -121,6 +137,11 @@
   function move(delta) {
     step += delta;
     render();
+    const question = panel.querySelector('fieldset:not(.quiz-contact-fields), h3');
+    if (question) {
+      question.classList.add('quiz-step-transition');
+      question.dataset.direction = delta < 0 ? 'back' : 'forward';
+    }
     panel.tabIndex = -1;
     panel.focus();
   }
