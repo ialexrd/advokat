@@ -17,7 +17,8 @@
 .site-header nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
   padding: 4px;
   margin-inline: auto;
   border: 1px solid color-mix(in srgb, var(--color-surface) 25.9%, transparent);
@@ -81,14 +82,32 @@
   .services-grid { grid-template-columns: 1fr; padding: 8px; box-shadow: none; }
 }
 
-.site-header nav { flex-wrap: wrap; }
-.site-header .phone { white-space: nowrap; }
+.site-header nav > a.ui-button,
+.site-header .services-trigger.ui-button,
+.site-header .phone.ui-button {
+  font-size: var(--font-menu);
+  font-weight: 500;
+  white-space: nowrap;
+}
+@media (min-width: 741px) {
+  .site-header nav > a.ui-button,
+  .site-header .services-trigger.ui-button,
+  .site-header .phone.ui-button { --button-inline: var(--space-3); }
+}
+@media (min-width: 1201px) and (max-width: 1370px) {
+  .hero .site-header { padding-inline: var(--space-6); gap: var(--space-2); }
+  .site-header nav { gap: 0; }
+  .site-header nav > a.ui-button,
+  .site-header .services-trigger.ui-button,
+  .site-header .phone.ui-button,
+  .site-header .socials .ui-button { --button-inline: var(--space-2); }
+}
 
 @media (max-width: 740px) {
   .site-header .header-contact { flex-wrap: wrap; }
 }
 
-@media (min-width: 741px) and (max-width: 1370px) {
+@media (min-width: 741px) and (max-width: 1200px) {
   .site-header { flex-wrap: wrap; }
   .site-header nav { position: relative; order: 3; width: 100%; justify-content: center; }
   .site-header .services-menu { position: static; }
