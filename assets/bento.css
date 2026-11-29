@@ -78,7 +78,6 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
 @media (max-width: 740px) {
   .site-header #header-menu { grid-column: 1/-1; min-width: 0; }
   .site-header #header-menu.is-open { gap: var(--grid-gap); }
-  .hero .site-header nav, .site-header nav { display: flex; flex-wrap: wrap; overflow: visible; }
   .site-header .services-menu:has(.services-trigger[aria-expanded="true"]) { flex: 1 1 100%; }
   .contact-panel .contact-intro { padding-inline: var(--card-pad); }
 }
@@ -243,3 +242,74 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
   color: var(--color-disabled-text);
 }
 .booking-field :is(input, textarea)::placeholder { color: var(--color-muted); }
+
+.home-hero {
+  background: transparent;
+}
+.home-hero .office-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(20px, 3.7vw, 56px);
+  min-height: 0;
+  margin-top: 0;
+  padding: clamp(16px, 1.7vw, 26px);
+  border: 1px solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-bento) var(--radius-bento);
+  background: var(--color-surface);
+}
+.home-hero .office-banner .copy {
+  grid-area: 1 / 1;
+  align-self: center;
+  max-width: none;
+  padding: clamp(12px, 2.9vw, 42px);
+}
+.home-hero .office-banner .geo {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-accent);
+  color: var(--color-primary);
+}
+.home-hero .office-banner .copy > p {
+  max-width: 49ch;
+  padding: 0;
+  color: var(--color-muted);
+  background: transparent;
+}
+.home-hero .office-banner .serviceslink {
+  --button-border: var(--color-primary);
+  --button-bg: var(--color-surface);
+}
+.home-hero .office-banner .office-photo {
+  grid-area: 1 / 2;
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 530px;
+  object-fit: cover;
+  object-position: right center;
+  border-radius: var(--radius-card);
+  z-index: 0;
+}
+.home-hero .office-banner .identity {
+  right: clamp(29px, 3vw, 46px);
+  bottom: clamp(29px, 3vw, 46px);
+}
+@media (max-width: 740px) {
+  .home-hero .office-banner { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--space-4); }
+  .home-hero .office-banner .copy { padding: 10px 4px 4px; }
+  .home-hero .office-banner .office-photo {
+    grid-area: 2 / 1;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+    object-position: 89% center;
+  }
+  .home-hero .office-banner .identity { right: 24px; bottom: 24px; left: 24px; }
+}
