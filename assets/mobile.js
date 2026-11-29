@@ -8,7 +8,7 @@ function setMobileMenu(open) {
   headerMenu.classList.toggle('is-open', open);
   menuToggle.setAttribute('aria-expanded', String(open));
   menuToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-  menuToggle.firstElementChild.textContent = open ? '×' : '☰';
+  if (!menuToggle.classList.contains('ui-button')) menuToggle.firstElementChild.textContent = open ? '×' : '☰';
 }
 
 menuToggle.addEventListener('click', () => setMobileMenu(!headerMenu.classList.contains('is-open')));

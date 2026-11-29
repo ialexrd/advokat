@@ -13,7 +13,7 @@
   --color-text: #10243B; --color-muted: #43566D; --color-on-dark: #FFFFFF;
   --color-primary-hover: #194D80; --color-primary-active: #0B213A;
   --color-disabled-bg: #DCE3EB; --color-disabled-text: #64748B;
-  --color-field-border: #7589A0;
+  --color-field-border: #7589A0; --color-error: #A62639;
   --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-h1-home: clamp(2.375rem, 1.83333rem + 2.40741vw, 4rem);
   --font-h1: clamp(2rem, 1.50000rem + 2.22222vw, 3.5rem);
@@ -38,7 +38,7 @@
   --motion-reveal: 600ms; --motion-hero: 800ms; --motion-image: 900ms; --motion-stagger: 80ms;
   --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-standard: cubic-bezier(.4, 0, .2, 1);
   --motion-distance: 24px; --motion-distance-sm: 12px; --motion-hover-lift: -4px;
-  --motion-press-scale: .97; --motion-image-scale: 1.03;
+  --motion-arrow: 4px; --motion-press-scale: .97; --motion-image-scale: 1.03;
 }
 @media (max-width: 740px) {
   :root {
@@ -53,7 +53,7 @@
     --motion-standard: 0ms; --motion-quiz: 0ms; --motion-progress: 0ms;
     --motion-reveal: 0ms; --motion-hero: 0ms; --motion-image: 0ms; --motion-stagger: 0ms;
     --motion-distance: 0px; --motion-distance-sm: 0px; --motion-hover-lift: 0px;
-    --motion-press-scale: 1; --motion-image-scale: 1;
+    --motion-arrow: 0px; --motion-press-scale: 1; --motion-image-scale: 1;
   }
   html { scroll-behavior: auto; }
 

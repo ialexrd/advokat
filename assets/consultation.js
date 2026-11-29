@@ -131,7 +131,9 @@
       field.append(options);
       if (!skip) panel.append(counter);
       panel.append(field);
-      get('quiz-next').textContent = step === questions.length - 1 ? 'Проверить ответы' : 'Далее';
+      const next = get('quiz-next');
+      const nextLabel = next.querySelector('.ui-button-label') || next;
+      nextLabel.textContent = step === questions.length - 1 ? 'Проверить ответы' : 'Далее';
     }
   }
   function move(delta) {

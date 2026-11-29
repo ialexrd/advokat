@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="ru"><head><base href="/advokat/"><meta name="robots" content="noindex"><meta charset="utf-8">
-<link rel="stylesheet" href="assets/design-tokens.css?v=1"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/design-tokens.css?v=stage2"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Страница не найдена — Илья Ворухайло</title><meta name="description" content="Проверьте адрес или выберите нужный раздел.">
-<link rel="stylesheet" href="./assets/inner.css?v=bento-1"><link rel="stylesheet" href="assets/shared-layout.css?v=bento-1"><link rel="stylesheet" href="./assets/header.css?v=bento-1"><link rel="stylesheet" href="assets/bento.css?v=1">
-<link rel="stylesheet" href="assets/motion.css?v=1">
-<script defer src="assets/motion.js?v=1"></script>
+<link rel="stylesheet" href="./assets/inner.css?v=stage2"><link rel="stylesheet" href="assets/shared-layout.css?v=stage2"><link rel="stylesheet" href="./assets/header.css?v=stage2"><link rel="stylesheet" href="assets/bento.css?v=stage2">
+<link rel="stylesheet" href="assets/motion.css?v=stage2">
+<script defer src="assets/motion.js?v=stage2"></script>
 </head><body><div class="shell">
 <header class="site-header">
 <a class="brand" href="./#about">
 <img class="site-logo" src="./assets/logo-gold.png" width="45" height="45" alt="">Илья<br>Ворухайло</a>
-<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="header-menu" aria-label="Открыть меню"><span aria-hidden="true">☰</span></button>
+<button class="menu-toggle ui-button ui-button--tertiary ui-button--compact" type="button" aria-expanded="false" aria-controls="header-menu" aria-label="Открыть меню"><svg class="ui-button-icon menu-open-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#menu"></use></svg><svg class="ui-button-icon menu-closed-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#close"></use></svg></button>
 <div id="header-menu">
 <nav aria-label="Навигация">
-<a href="https://ialexrd.github.io/advokat/">Главная</a>
+<a href="https://ialexrd.github.io/advokat/" class="ui-button ui-button--tertiary ui-button--compact">Главная</a>
 <div class="services-menu">
-<button class="services-trigger" type="button" aria-controls="services-dropdown" aria-expanded="false"><span>Услуги</span><span class="services-chevron" aria-hidden="true"></span></button>
+<button class="services-trigger ui-button ui-button--tertiary ui-button--compact" type="button" aria-controls="services-dropdown" aria-expanded="false"><span>Услуги</span><svg class="ui-button-icon services-chevron" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#chevron-down"></use></svg></button>
 <div class="services-dropdown" id="services-dropdown" hidden><div class="services-grid">
 <a href="./uslugi/ugolovnye-dela/">Адвокат по уголовным делам</a>
 <a href="./uslugi/grazhdanskie-dela/">Адвокат по гражданским делам</a>
@@ -31,23 +31,23 @@
 <a href="./uslugi/vzyskanie-dolga-s-kontragenta/">Взыскание задолженности с контрагента</a>
 <a href="./uslugi/lishenie-voditelskih-prav/">Адвокат по лишению водительских прав</a>
 <a href="./uslugi/osparivanie-kredita-moshenniki/">Оспаривание кредита, оформленного под влиянием мошенников</a>
-<a class="all-services" href="./uslugi/">Все услуги</a>
+<a class="all-services ui-button ui-button--tertiary ui-button--compact" href="./uslugi/">Все услуги<svg class="ui-button-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#arrow"></use></svg></a>
 </div></div></div>
-<a href="./ob-advokate/">Об адвокате</a>
-<a href="./#radio">Радиоэфиры</a>
-<a href="./praktika/">Из практики</a>
-<a href="./stati/">Статьи</a>
-<a href="./kontakty/">Контакты</a>
+<a href="./ob-advokate/" class="ui-button ui-button--tertiary ui-button--compact">Об адвокате</a>
+<a href="./#radio" class="ui-button ui-button--tertiary ui-button--compact">Радиоэфиры</a>
+<a href="./praktika/" class="ui-button ui-button--tertiary ui-button--compact">Из практики</a>
+<a href="./stati/" class="ui-button ui-button--tertiary ui-button--compact">Статьи</a>
+<a href="./kontakty/" class="ui-button ui-button--tertiary ui-button--compact">Контакты</a>
 </nav>
-<div class="header-contact"><a class="phone" href="tel:+79049708989">8 (904) 970-89-89 ↗</a>
+<div class="header-contact"><a class="phone ui-button ui-button--tertiary ui-button--compact" href="tel:+79049708989"><svg class="ui-button-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#phone"></use></svg>8 (904) 970-89-89</a>
 <div class="socials">
-<a href="https://t.me/vary0707" aria-label="Написать Илье в Telegram"><img src="./assets/telegram.svg" width="28" height="28" alt=""></a>
-<a href="https://vk.com/vorlo17" aria-label="Профиль Ильи во ВКонтакте"><img src="./assets/vk.svg" width="28" height="28" alt=""></a>
+<a href="https://t.me/vary0707" aria-label="Написать Илье в Telegram" class="ui-button ui-button--tertiary ui-button--compact"><img class="ui-button-icon" src="./assets/telegram.svg" width="20" height="20" alt=""></a>
+<a href="https://vk.com/vorlo17" aria-label="Профиль Ильи во ВКонтакте" class="ui-button ui-button--tertiary ui-button--compact"><img class="ui-button-icon" src="./assets/vk.svg" width="20" height="20" alt=""></a>
 </div></div>
 </div>
 </header>
-<main><section class="intro"><a href="./">Главная</a><h1>Страница не найдена</h1><p>Проверьте адрес или выберите нужный раздел.</p><a class="button" href="./?zapis=1">Записаться</a></section>
-<section class="box"><h2>Куда перейти</h2><div class="links"><a href="https://ialexrd.github.io/advokat/">Главная</a><a href="https://ialexrd.github.io/advokat/uslugi/">Услуги</a><a href="https://ialexrd.github.io/advokat/kontakty/">Контакты</a></div></section></main><footer class="site-footer footer-redesign">
+<main><section class="intro"><a href="./">Главная</a><h1>Страница не найдена</h1><p>Проверьте адрес или выберите нужный раздел.</p><a class="button ui-button ui-button--primary" href="./?zapis=1">Записаться<svg class="ui-button-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#arrow"></use></svg></a></section>
+<section data-reveal="up" class="box"><h2>Куда перейти</h2><div class="links"><a href="https://ialexrd.github.io/advokat/" class="ui-button ui-button--secondary">Главная<svg class="ui-button-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#arrow"></use></svg></a><a href="https://ialexrd.github.io/advokat/uslugi/" class="ui-button ui-button--secondary">Услуги<svg class="ui-button-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#arrow"></use></svg></a><a href="https://ialexrd.github.io/advokat/kontakty/" class="ui-button ui-button--secondary">Контакты<svg class="ui-button-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#arrow"></use></svg></a></div></section></main><footer class="site-footer footer-redesign">
   <div class="footer-identity">
     <a class="brand" href="./#top"><span class="footer-logo"><img class="site-logo" src="assets/logo-gold.png" width="46" height="46" alt=""></span>Илья Андреевич<br>Ворухайло</a>
     <p>Адвокат в Челябинске<br>Реестровый № 74/2164<br>Удостоверение № 2662</p>
@@ -62,10 +62,10 @@
   </nav>
   <div class="footer-contact">
     <h2>Контакты</h2>
-    <a class="footer-phone" href="tel:+79049708989">8 (904) 970-89-89</a>
-    <a href="https://t.me/vary0707"><img src="assets/telegram.svg" width="20" height="20" alt="">Telegram</a>
-    <a href="https://vk.com/vorlo17"><img src="assets/vk.svg" width="20" height="20" alt="">ВКонтакте</a>
-    <a href="./#contacts">Оставить заявку ↗</a>
+    <a class="footer-phone ui-button ui-button--tertiary ui-button--compact" href="tel:+79049708989"><svg class="ui-button-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#phone"></use></svg>8 (904) 970-89-89</a>
+    <a href="https://t.me/vary0707" class="ui-button ui-button--tertiary ui-button--compact"><img class="ui-button-icon" src="assets/telegram.svg" width="20" height="20" alt="">Telegram</a>
+    <a href="https://vk.com/vorlo17" class="ui-button ui-button--tertiary ui-button--compact"><img class="ui-button-icon" src="assets/vk.svg" width="20" height="20" alt="">ВКонтакте</a>
+    <a href="./#contacts" class="ui-button ui-button--inverse ui-button--compact">Оставить заявку<svg class="ui-button-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#arrow"></use></svg></a>
   </div>
-  <div class="footer-meta"><a href="https://advokatvia.ru/politics">Политика конфиденциальности</a><a href="https://fparf.ru/">Федеральная палата адвокатов</a><a href="https://www.advgazeta.ru/">Адвокатская газета</a><a class="footer-up" href="./#top">Наверх ↑</a></div>
-</footer></div><script src="./assets/mobile.js?v=bento-1" defer></script></body></html>
+  <div class="footer-meta"><a href="https://advokatvia.ru/politics">Политика конфиденциальности</a><a href="https://fparf.ru/">Федеральная палата адвокатов</a><a href="https://www.advgazeta.ru/">Адвокатская газета</a><a class="footer-up ui-button ui-button--tertiary ui-button--compact ui-button--up" href="./#top">Наверх<svg class="ui-button-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/bento-icons.svg?v=stage2#arrow-up"></use></svg></a></div>
+</footer></div><script src="./assets/mobile.js?v=stage2" defer></script></body></html>
