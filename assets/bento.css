@@ -524,3 +524,44 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
   }
   .home-hero .office-banner .identity { right: 24px; bottom: 24px; left: 24px; }
 }
+
+@media (max-width: 740px) {
+  main, .shell { padding-inline: 0; }
+  .site-header.site-header--detached {
+    margin-inline: 1px;
+    border-radius: var(--radius-media);
+  }
+  .site-header .menu-toggle .ui-button-icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+  .home-hero .office-banner .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    margin-inline: -12px;
+  }
+  .home-hero .office-banner .actions .ui-button {
+    position: relative;
+    width: 100%;
+    padding-inline: var(--space-12);
+    justify-content: center;
+    text-align: center;
+  }
+  .home-hero .office-banner .actions .ui-button-icon {
+    position: absolute;
+    inset-inline-end: var(--space-4);
+  }
+  .mobile-contact > .ui-button:not(.mobile-call) {
+    --button-min: var(--button-height);
+    padding: 0;
+    border: 0;
+  }
+  .mobile-contact > .ui-button:not(.mobile-call) .ui-button-icon {
+    width: var(--button-height);
+    height: var(--button-height);
+    flex-basis: var(--button-height);
+  }
+  .mobile-contact .mobile-call { white-space: nowrap; }
+}
