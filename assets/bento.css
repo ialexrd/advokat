@@ -263,6 +263,12 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
   --button-active-bg: var(--color-highlight);
   --button-color: var(--color-primary);
   --button-border: transparent;
+  --button-gradient: none;
+  --button-shadow: none;
+  --button-depth-hover: var(--button-shadow);
+  --button-depth-active: var(--button-shadow);
+  --button-rise: 0px;
+  --button-light: transparent;
   --button-arrow-x: 0px;
   --button-arrow-y: 0px;
   box-sizing: border-box;
@@ -277,6 +283,8 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
   border: 1px solid var(--button-border);
   border-radius: var(--radius-pill);
   background-color: var(--button-bg);
+  background-image: linear-gradient(var(--button-light), var(--button-light)), var(--button-gradient);
+  box-shadow: var(--button-shadow);
   color: var(--button-color);
   appearance: none;
   font: 600 var(--font-button)/1.25 var(--font-sans);
@@ -289,23 +297,45 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--ease-standard),
     color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard),
-    transform var(--motion-instant) var(--ease-standard);
+    box-shadow var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
 }
 
 .ui-button--primary {
+  --button-gradient: var(--button-primary-gradient);
+  --button-shadow: var(--button-primary-shadow);
+  --button-border: var(--button-primary-border);
   --button-bg: var(--color-primary);
   --button-color: var(--color-on-dark);
   --button-hover-bg: var(--color-primary-hover);
   --button-active-bg: var(--color-primary-active);
 }
-.ui-button--secondary { --button-border: var(--color-primary); }
+.ui-button--secondary, .ui-button--inverse {
+  --button-gradient: var(--button-secondary-gradient);
+  --button-shadow: var(--button-light-shadow);
+  --button-border: var(--color-border);
+}
+.ui-button--outline { --button-border: var(--color-primary); }
+.ui-button--soft {
+  --button-gradient: var(--button-soft-gradient);
+  --button-shadow: var(--button-light-shadow);
+  --button-border: var(--color-surface);
+}
+.ui-button:is(.ui-button--primary,.ui-button--secondary,.ui-button--inverse,.ui-button--soft) {
+  --button-depth-hover: var(--button-hover-shadow);
+  --button-depth-active: var(--button-active-shadow);
+  --button-rise: var(--button-hover-rise);
+}
 .ui-button--inverse {
   --button-bg: var(--color-surface);
   --button-color: var(--color-navy);
 }
 .ui-button--tertiary {
   --button-color: var(--button-context-color, var(--color-primary));
-  --button-hover-bg: var(--button-context-hover, var(--color-surface-accent));
+  --button-hover-bg: transparent;
+  --button-active-bg: transparent;
+}
+.ui-button--tertiary[aria-pressed], .site-header .ui-button--tertiary {
   --button-active-bg: var(--button-context-active, var(--color-highlight));
 }
 .ui-button--compact { --button-min: var(--button-compact); --button-inline: var(--space-4); }
@@ -334,17 +364,48 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
 .ui-button:focus-visible { outline: 2px solid var(--button-focus, var(--color-primary)); outline-offset: 3px; }
 .ui-button:is(:disabled,[aria-disabled="true"]) {
   background-color: var(--color-disabled-bg);
+  background-image: none;
+  box-shadow: none;
   border-color: transparent;
   color: var(--color-disabled-text);
   cursor: default;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ui-button:not(:disabled,[aria-disabled="true"]):hover { background-color: var(--button-hover-bg); }
-  .ui-button:hover .ui-button-icon:not(.services-chevron) { transform: translate(var(--button-arrow-x), var(--button-arrow-y)); }
+  .ui-button:not(:disabled,[aria-disabled="true"],[aria-busy="true"]):hover {
+    --button-light: var(--button-hover-light);
+    background-color: var(--button-hover-bg);
+    box-shadow: var(--button-depth-hover);
+    transform: translateY(var(--button-rise));
+  }
+  .ui-button--tertiary:not(:disabled,[aria-disabled="true"],[aria-busy="true"]):hover {
+    --button-light: transparent;
+    color: var(--button-focus, var(--color-primary-hover));
+  }
+  .ui-button:not(:disabled,[aria-disabled="true"],[aria-busy="true"]):hover .ui-button-icon:not(.services-chevron) { transform: translate(var(--button-arrow-x), var(--button-arrow-y)); }
 }
-.ui-button:not(:disabled,[aria-disabled="true"]):active {
+.ui-button:not(:disabled,[aria-disabled="true"],[aria-busy="true"]):active {
+  --button-light: var(--button-active-shade);
   background-color: var(--button-active-bg);
+  box-shadow: var(--button-depth-active);
   transform: scale(var(--motion-press-scale));
+  transition-duration: var(--motion-instant);
+}
+.ui-button[aria-busy="true"] { position: relative; color: transparent; cursor: progress; }
+.ui-button[aria-busy="true"] .ui-button-icon { visibility: hidden; }
+.ui-button[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 2px solid var(--button-color);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 800ms linear infinite;
+}
+@keyframes button-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-button[aria-busy="true"]::after { animation: none; }
 }
 
 .site-header, .consult-card, .contact-intro, .mobile-contact, .editorial-consult {
@@ -358,6 +419,12 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
   --button-context-hover: var(--color-surface-accent);
   --button-context-active: var(--color-highlight);
   --button-focus: var(--color-primary);
+}
+.ui-button--outline:where(.site-header *, .contact-intro *, .editorial-consult *, .consult-card *) {
+  --button-color: var(--color-on-dark);
+  --button-border: var(--color-border);
+  --button-hover-bg: var(--color-primary);
+  --button-active-bg: var(--color-primary-active);
 }
 
 .booking-field :is(input, textarea) {

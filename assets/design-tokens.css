@@ -31,6 +31,17 @@
   --layout-max: 1520px; --layout-edge: clamp(24px, 2vw, 32px);
   --grid-gap: 16px; --section-gap: 24px; --card-pad: clamp(24px, 2vw, 32px); --hero-pad: 48px;
   --button-height: 52px; --button-compact: 44px; --button-pad-x: 24px; --field-height: 52px;
+  --button-primary-gradient: linear-gradient(165deg,#316e96,#215a86 35%,#123b65 75%,#0b2948);
+  --button-secondary-gradient: linear-gradient(180deg,#fff,#f6f8fb 55%,#eaf1f8);
+  --button-soft-gradient: linear-gradient(180deg,#eaf1f8,#dce9f7);
+  --button-primary-border: rgb(117 180 218 / 45%);
+  --button-primary-shadow: 0 4px 10px rgb(18 59 101 / 18%), inset 0 1px rgb(255 255 255 / 25%);
+  --button-light-shadow: 0 3px 8px rgb(18 59 101 / 8%), inset 0 1px rgb(255 255 255 / 90%);
+  --button-hover-shadow: 0 5px 12px rgb(18 59 101 / 22%), inset 0 1px rgb(255 255 255 / 30%);
+  --button-active-shadow: 0 1px 3px rgb(18 59 101 / 14%);
+  --button-hover-light: rgb(255 255 255 / 7%);
+  --button-active-shade: rgb(11 33 58 / 12%);
+  --button-hover-rise: -1px;
   --shadow-card: 0 6px 20px rgb(11 33 58 / 5%);
   --shadow-hover: 0 10px 25px rgb(11 33 58 / 9%);
   --motion-instant: 100ms; --motion-fast: 180ms; --motion-menu: 250ms;
@@ -54,6 +65,7 @@
     --motion-reveal: 0ms; --motion-hero: 0ms; --motion-image: 0ms; --motion-stagger: 0ms;
     --motion-distance: 0px; --motion-distance-sm: 0px; --motion-hover-lift: 0px;
     --motion-arrow: 0px; --motion-press-scale: 1; --motion-image-scale: 1;
+    --button-hover-rise: 0px;
   }
   html { scroll-behavior: auto; }
 
