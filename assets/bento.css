@@ -60,6 +60,105 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
   border-radius: var(--radius-card);
 }
 .article-card-preview, .episode-photo, .about-office-photo { border-radius: var(--radius-media); }
+
+#about.about-profile--bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
+  grid-template-areas: "copy photo" "facts photo";
+  gap: var(--grid-gap);
+  padding: var(--card-pad);
+  background: var(--color-navy);
+  border-radius: var(--radius-bento);
+}
+#about.about-profile--bento .about-copy,
+#about.about-profile--bento .about-facts > div {
+  background: var(--color-surface-accent);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+}
+#about.about-profile--bento .about-copy {
+  grid-area: copy;
+  align-self: stretch;
+  padding: var(--card-pad);
+}
+#about.about-profile--bento .kicker {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-highlight);
+  color: var(--color-navy);
+  border-radius: var(--radius-pill);
+}
+#about.about-profile--bento .about-copy p {
+  max-width: 62ch;
+  color: var(--color-muted);
+  margin-bottom: var(--space-6);
+}
+#about.about-profile--bento .about-office-photo {
+  grid-area: photo;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-position: center top;
+}
+@media (min-width: 901px) {
+  #about.about-profile--bento .about-office-photo {
+    contain: size;
+    min-height: 480px;
+  }
+}
+#about.about-profile--bento .about-facts {
+  grid-area: facts;
+  grid-template: auto / repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+#about.about-profile--bento .about-facts > div {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  justify-content: stretch;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+#about.about-profile--bento .about-facts svg {
+  grid-row: 1;
+  box-sizing: content-box;
+  padding: var(--space-2);
+  background: var(--color-highlight);
+  color: var(--color-navy);
+  border-radius: var(--radius-icon);
+}
+#about.about-profile--bento .about-facts dd {
+  grid-row: 2;
+  font-size: var(--font-h4);
+}
+#about.about-profile--bento .about-facts dt { color: var(--color-muted); }
+@media (max-width: 900px) {
+  #about.about-profile--bento {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "photo" "facts";
+  }
+  #about.about-profile--bento .about-office-photo {
+    height: auto;
+    max-height: 540px;
+    aspect-ratio: 1;
+  }
+}
+@media (max-width: 520px) {
+  #about.about-profile--bento .about-facts { grid-template-columns: minmax(0, 1fr); }
+  #about.about-profile--bento .about-facts > div {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: "icon value" "icon label";
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+  #about.about-profile--bento .about-facts svg {
+    grid-area: icon;
+    align-self: center;
+  }
+  #about.about-profile--bento .about-facts dd { grid-area: value; }
+  #about.about-profile--bento .about-facts dt { grid-area: label; }
+}
 .article-card-copy { padding: var(--space-4); }
 .service-tile { padding: var(--card-pad); border: 1px solid var(--color-border); }
 .service-tile .arrow, .shortcut-icon, .quiz-option-icon, .contact-panel-steps span { border-radius: var(--radius-icon); }
