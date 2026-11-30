@@ -23,12 +23,9 @@
     legend.textContent = 'Оставьте контакты';
     const fields = contactForm.querySelector('.contact-fields').cloneNode(true);
     const consent = contactForm.querySelector('.booking-consent').cloneNode(true);
-    const note = contactForm.querySelector('.booking-note').cloneNode(true);
-    note.id = 'quiz-contact-note';
     const contactSubmit = contactForm.querySelector('button[type="submit"]').cloneNode(true);
     contactSubmit.id = 'quiz-contact-submit';
-    contactSubmit.setAttribute('aria-describedby', note.id);
-    contactFields.append(legend, fields, contactSubmit, consent, note);
+    contactFields.append(legend, fields, contactSubmit, consent);
     contactPhone = fields.querySelector('[name="phone"]');
     contactPhone.addEventListener('input', () => contactPhone.setCustomValidity(''));
   }

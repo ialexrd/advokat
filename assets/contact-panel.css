@@ -10,13 +10,18 @@
 }
 
 .contact-panel .contact-intro {
+  container-type: inline-size;
   padding: clamp(22px, 3vw, 40px);
   border-radius: 20px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 91%, transparent) 0%, color-mix(in srgb, var(--color-primary) 72.9%, transparent) 58%, color-mix(in srgb, var(--color-primary) 12.5%, transparent)), var(--color-primary) url("contact-scales.jpg") center / cover;
   color: var(--color-on-dark);
 }
 .contact-panel .contact-intro .kicker { color: var(--color-surface-accent); text-transform: uppercase; font-size: 13px; }
-#contacts.contact-panel .contact-intro h2 { margin: 18px 0; max-width: 11ch;   }
+#contacts.contact-booking.contact-panel .contact-intro > h2 {
+  margin: 18px 0;
+  font-size: min(var(--font-h2), 9.5cqi);
+  white-space: nowrap;
+}
 .contact-panel .contact-intro p { max-width: 38ch; color: var(--color-surface-accent); font-size: 16px; line-height: 1.55; }
 #contacts.contact-panel .contact-socials { gap: 8px; }
 .contact-panel-right { min-width: 0; display: grid; gap: 12px; }
@@ -27,16 +32,22 @@
 .contact-panel .contact-form-actions .booking-consent { margin: 0; min-width: 0; }
 #contacts.contact-panel .booking-consent a { color: var(--color-primary); }
 .contact-panel .booking-note { font-size: 13px; }
-.contact-panel-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.contact-panel-steps li { padding: 14px; border-radius: 16px; background: var(--color-surface-accent); }
-.contact-panel-steps span { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 8px; border-radius: 9px; background: var(--color-highlight); color: var(--color-primary); font-size: 20px; }
-.contact-panel-steps strong { display: block; font-size: clamp(15px, 1.45vw, 20px); line-height: 1.17; }
-.contact-panel-steps p { margin-top: 6px; color: var(--color-muted); font-size: 14px; }
 @media (max-width: 850px) {
   #contacts.contact-booking.contact-panel { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 540px) {
-  .contact-form-actions, .contact-panel-steps { grid-template-columns: minmax(0, 1fr); }
+  .contact-form-actions { grid-template-columns: minmax(0, 1fr); }
 }
 
-.contact-panel .contact-intro > .ui-button { margin: var(--space-6) 0 var(--space-3); }
+.contact-panel .contact-panel-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--button-compact);
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--color-on-dark);
+  font-size: var(--font-h3);
+  font-weight: 700;
+  text-decoration: none;
+}
+.contact-panel .contact-panel-phone:hover { text-decoration: underline; }
