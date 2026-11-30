@@ -193,7 +193,13 @@ main {
   color:var(--ink);
   border:1px solid var(--color-border);
 }
-.footer-redesign .site-header nav { display:grid; align-items:start; margin:0; padding:0; gap:8px; background:none; border:0; border-radius:0; }
+.footer-redesign > nav {
+  display: grid;
+  align-items: start;
+  justify-items: start;
+  gap: var(--space-2);
+}
+.footer-redesign > nav a:not(.ui-button) { margin: 0; }
 .footer-redesign nav a:not(.ui-button) { padding:0; font-size:14px; text-decoration:none; color:var(--secondary); }
 .footer-redesign nav a:not(.ui-button):hover { text-decoration:underline; background:none; }
 .footer-redesign h2 { margin:0 0 4px; font-size:16px; letter-spacing:normal; font-weight:600; }
@@ -208,9 +214,8 @@ main {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  background: var(--navy);
-  border-radius: var(--radius-icon);
 }
+.footer-redesign .footer-logo .site-logo { width: 56px; height: 56px; }
 .footer-redesign .footer-identity p { color:var(--secondary); font-size:14px; }
 .footer-contact { display:grid; gap:8px; }
 .footer-redesign .footer-meta { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:10px 22px; border-top:1px solid var(--color-border); padding-top:18px; font-size:13px; color:var(--secondary); }

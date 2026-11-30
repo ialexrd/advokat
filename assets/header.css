@@ -11,7 +11,7 @@
 }
 .site-header a { text-decoration: none; }
 .site-header .brand { display: flex; align-items: center; gap: 12px; font-weight: 500; line-height: 1.05; }
-.site-header .site-logo { display: block; flex: none; object-fit: contain; }
+.site-header .site-logo { display: block; flex: none; width: 56px; height: 56px; object-fit: contain; }
 .site-header #header-menu { display: contents; }
 .site-header .menu-toggle.ui-button { display: none; }
 .site-header nav {
