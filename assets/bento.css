@@ -565,3 +565,39 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
   }
   .mobile-contact .mobile-call { white-space: nowrap; }
 }
+
+@media (min-width: 1024px) {
+  .home-hero .office-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: clamp(540px, 42vw, 670px);
+    padding: var(--hero-pad) clamp(36px, 4.5vw, 72px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-bento);
+  }
+  .home-hero .office-banner .office-photo {
+    position: absolute;
+    grid-area: auto;
+    inset: 0;
+    min-height: 0;
+    border-radius: 0;
+    object-position: right center;
+  }
+  .home-hero .office-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--color-surface-subtle) 0%, rgb(246 248 251 / 98%) 24%, rgb(234 241 248 / 92%) 37%, rgb(234 241 248 / 55%) 48%, transparent 64%);
+  }
+  .home-hero .office-banner .copy {
+    position: relative;
+    z-index: 2;
+    width: min(46%, 55ch);
+    padding: 0;
+  }
+  .home-hero .office-banner .identity { z-index: 2; }
+}
