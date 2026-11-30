@@ -23,6 +23,9 @@
     legend.textContent = 'Оставьте контакты';
     const fields = contactForm.querySelector('.contact-fields').cloneNode(true);
     const consent = contactForm.querySelector('.booking-consent').cloneNode(true);
+    const consentInput = consent.querySelector('input[type="checkbox"]');
+    consentInput.defaultChecked = false;
+    consentInput.checked = false;
     const contactSubmit = contactForm.querySelector('button[type="submit"]').cloneNode(true);
     contactSubmit.id = 'quiz-contact-submit';
     contactFields.append(legend, fields, contactSubmit, consent);

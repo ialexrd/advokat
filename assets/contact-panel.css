@@ -51,3 +51,17 @@
   text-decoration: none;
 }
 .contact-panel .contact-panel-phone:hover { text-decoration: underline; }
+
+@media (min-width: 851px) {
+  #contacts.contact-panel .contact-panel-phone { font-size: clamp(12.5px, 2vw, 25px); }
+  #contacts.contact-panel .contact-form,
+  #contacts.contact-panel #contact-booking-form {
+    display: flex;
+    flex-direction: column;
+  }
+  #contacts.contact-panel #contact-booking-form { flex: 1; }
+  #contacts.contact-panel .contact-form-actions {
+    margin-top: auto;
+    padding-top: var(--space-4);
+  }
+}
