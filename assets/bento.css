@@ -4,6 +4,9 @@ main, .shell { max-width: var(--layout-max); padding: var(--layout-edge); }
 
 .site-header { font-family: var(--font-sans); border-radius: var(--radius-bento) var(--radius-bento) 0 0; }
 .hero { border-radius: var(--radius-bento); }
+:is(main, .shell):has(> .site-header--detached) {
+  padding-block-start: calc(var(--section-gap) / 2);
+}
 .site-header.site-header--detached {
   position: relative;
   z-index: 20;
@@ -41,6 +44,7 @@ main > .home-hero .office-banner { border-top: 1px solid var(--color-border); }
 main:has(> .site-header--detached) > .hero:not(.home-hero) { background: transparent; }
 .office-banner, .service-banner, .articles-banner, .article-editorial, .shell .intro { border-radius: 0 0 var(--radius-bento) var(--radius-bento); }
 .article-editorial { margin-top: -1px; }
+.site-header--detached + .article-editorial { margin-top: 0; }
 
 .extra, .services-section, .articles-catalog, .site-footer.footer-redesign, #quiz.consultation-quiz, #contacts.contact-booking.contact-panel {
   margin-top: var(--section-gap);
