@@ -132,6 +132,12 @@ main h4 { font-size: var(--font-h4); line-height: 1.4; font-weight: 600; letter-
   color: var(--color-muted);
   margin-bottom: var(--space-6);
 }
+.about-profile--bento .about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
 #about.about-profile--bento .about-office-photo {
   grid-area: photo;
   width: 100%;
