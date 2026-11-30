@@ -4,6 +4,41 @@ main, .shell { max-width: var(--layout-max); padding: var(--layout-edge); }
 
 .site-header { font-family: var(--font-sans); border-radius: var(--radius-bento) var(--radius-bento) 0 0; }
 .hero { border-radius: var(--radius-bento); }
+.site-header.site-header--detached {
+  position: relative;
+  z-index: 20;
+  margin-bottom: calc(var(--section-gap) / 2);
+  border-radius: var(--radius-bento);
+  background:
+    linear-gradient(155deg, transparent 66%, rgb(11 33 58 / 75%) 66%),
+    linear-gradient(110deg, var(--color-navy) 45%, var(--color-primary) 76%, var(--color-navy));
+  box-shadow: var(--shadow-hover);
+}
+.site-header.site-header--detached nav {
+  background: rgb(255 255 255 / 10%);
+}
+.site-header.site-header--detached nav :is([aria-current="page"], .nav-section-current) {
+  background: rgb(255 255 255 / 22%);
+}
+@media (min-width: 741px) {
+  .site-header.site-header--detached nav { padding-block: 3px; }
+  .site-header.site-header--detached nav > .ui-button,
+  .site-header.site-header--detached nav .services-trigger.ui-button {
+    --button-min: 38px;
+    font-weight: 450;
+  }
+}
+:is(main, .shell):has(> .site-header--detached) :is(.office-banner, .service-banner, .articles-banner, .article-editorial, .shell .intro) {
+  border-radius: var(--radius-bento);
+}
+main > .home-hero .office-banner { border-top: 1px solid var(--color-border); }
+@media (min-width: 1241px) {
+  .site-header.site-header--detached .brand {
+    padding-inline-end: var(--space-4);
+    border-inline-end: 1px solid rgb(255 255 255 / 18%);
+  }
+}
+main:has(> .site-header--detached) > .hero:not(.home-hero) { background: transparent; }
 .office-banner, .service-banner, .articles-banner, .article-editorial, .shell .intro { border-radius: 0 0 var(--radius-bento) var(--radius-bento); }
 .article-editorial { margin-top: -1px; }
 
