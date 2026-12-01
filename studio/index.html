@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Проверка входа — ADVokatvia Studio</title>
+<link rel="stylesheet" href="../assets/design-tokens.css">
+<link rel="stylesheet" href="../assets/inner.css">
+<link rel="stylesheet" href="../assets/shared-layout.css">
+<link rel="stylesheet" href="../assets/bento.css">
+<link rel="stylesheet" href="./studio.css">
+</head><body class="inner-page"><main class="studio">
+  <section class="studio-panel studio-login">
+    <h1>ADVokatvia Studio</h1>
+    <p>Проверка Google-входа и предпросмотра. Используйте вымышленные данные. Текст остаётся в этой вкладке.</p>
+    <p id="google-status" role="status">Загружается Firebase…</p>
+    <button id="google-login" type="button" class="ui-button ui-button--primary" disabled>Войти через Google</button>
+    <button id="google-logout" type="button" class="ui-button ui-button--secondary" hidden>Выйти</button>
+    <button id="google-worker-check" type="button" class="ui-button ui-button--secondary" hidden>Проверить доступ к Worker</button>
+    <p id="google-worker-status" role="status"></p>
+  </section>
+  <section class="studio-editor" id="google-editor" hidden>
+    <form class="studio-panel" id="preview-form" autocomplete="off">
+      <h2>Новое дело</h2>
+      <label>Категория дела<select name="category"><option value="">Выберите категорию</option></select></label>
+      <label>Название дела<input name="title" maxlength="180"></label>
+      <label>Краткое описание<textarea name="summary" maxlength="800" rows="3"></textarea></label>
+      <label>Обстоятельства<textarea name="circumstances" maxlength="12000" rows="5"></textarea></label>
+      <label>Результат<textarea name="result" maxlength="12000" rows="5"></textarea></label>
+      <label class="studio-consent"><input type="checkbox" id="preview-confirm">Подтверждаю проверку текста на адвокатскую тайну и персональные данные.</label>
+      <button id="preview-publish" class="ui-button ui-button--primary" type="submit">Проверить публикацию</button>
+      <p id="preview-publish-status" role="status"></p>
+    </form>
+    <aside class="studio-panel" id="content"><h2>Предпросмотр</h2><div class="grid" id="preview"></div></aside>
+  </section>
+</main><script type="module" src="./google-preview.mjs"></script></body></html>
