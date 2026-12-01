@@ -60,14 +60,18 @@ export default {
     if (!uid) return json({ ok: false }, 401);
     if (uid !== env.ALLOWED_FIREBASE_UID) return json({ ok: false }, 403);
     if (url.pathname === '/verify') return json({ ok: true }, 200);
-    if (env.PUBLISH_ENABLED === 'true') {
-      // The preview has no MFA enrollment yet. Keep live writes unavailable.
-      return json({ ok: false, code: 'live-publication-not-enabled' }, 403);
-    }
     try {
       const body = await request.text();
       if (body.length > 100_000) return json({ ok: false }, 413);
-      return json({ ok: true, ...(await publishCase({ GITHUB_TOKEN: env.GITHUB_TOKEN }, JSON.parse(body))) }, 200);
+      const input = JSON.parse(body);
+      const live = input?.mode === 'live';
+      if (live && env.PUBLISH_ENABLED !== 'true') {
+        return json({ ok: false, code: 'live-publication-not-enabled' }, 403);
+      }
+      return json({ ok: true, ...(await publishCase({
+        GITHUB_TOKEN: env.GITHUB_TOKEN,
+        PUBLISH_ENABLED: live ? 'true' : 'false'
+      }, input)) }, 200);
     } catch (error) {
       const code = error.message;
       if (code === 'github-unconfigured') return json({ ok: false, code }, 503);

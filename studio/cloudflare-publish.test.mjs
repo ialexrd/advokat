@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { publishCase } from './cloudflare-publish.mjs';
+import { publishCase, withdrawCase } from './cloudflare-publish.mjs';
 
 const original = execFileSync('git', ['show', '77d1c75:praktika/index.html'], { encoding: 'utf8' });
 const input = { id: '00000000-0000-4000-8000-000000000001', confirmed: true, data: {
@@ -52,6 +52,23 @@ test('publication adapter uses one non-force ref update and repeats without dupl
   const html = mock.writes[0][1].tree[0].content;
   assert.match(html, /&lt;script&gt;text&lt;\/script&gt;/);
   assert.equal(html.split('id="' + first.anchor + '"').length, 2);
-  assert.deepEqual(await publishCase(env, input, mock.request), first);
+  assert.deepEqual(await publishCase(env, input, mock.request), { ...first, state: 'unchanged' });
   assert.equal(mock.writes.length, 3);
+});
+
+test('withdraw only removes newly added case, updates HTML and data, and can be repeated', async () => {
+  const mock = github();
+  const env = { GITHUB_TOKEN: 'fixture', PUBLISH_ENABLED: 'true' };
+  const published = await publishCase(env, input, mock.request);
+  const removal = { id: input.id, confirmed: true };
+  assert.equal((await withdrawCase({ GITHUB_TOKEN: 'fixture' }, removal, mock.request)).state, 'dry-run');
+  assert.equal(mock.writes.length, 3);
+  const withdrawn = await withdrawCase(env, removal, mock.request);
+  assert.equal(withdrawn.state, 'submitted');
+  const tree = mock.writes[3][1].tree;
+  assert(!tree[0].content.includes(published.anchor));
+  assert.equal(JSON.parse(tree[1].content).cases.length, 12);
+  assert.equal((await withdrawCase(env, removal, mock.request)).state, 'unchanged');
+  assert.equal(mock.writes.length, 6);
+  await assert.rejects(() => withdrawCase(env, { id: '1', confirmed: true }, mock.request), /invalid-input/);
 });
