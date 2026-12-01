@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 16px/1.5 var(--font-sans); }
+.studio { margin: auto; }
+.studio [hidden] { display: none; }
+.studio-bar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); background: var(--color-navy); color: white; border-radius: var(--radius-bento); }
+.studio-bar button { margin-inline-start: auto; }
+.studio-warning { background: var(--color-highlight); padding: var(--space-3) var(--space-4); border-radius: var(--radius-media); }
+.studio-panel { min-width: 0; padding: var(--card-pad); border: 1px solid var(--color-border); border-radius: var(--radius-bento); background: var(--color-surface); }
+.studio-login { max-width: 540px; margin: var(--space-12) auto; }
+.studio h1 { margin: 0 0 var(--space-4); }
+.studio-editor { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: var(--grid-gap); }
+.studio-editor label { display: grid; gap: var(--space-2); margin: var(--space-4) 0; }
+.studio label :is(input:not([type=checkbox]), select, textarea) { min-width: 0; max-width: 100%; padding: 10px 14px; min-height: var(--field-height); border: 1px solid var(--color-field-border); border-radius: var(--radius-media); background: var(--color-surface); color: inherit; font: inherit; }
+.studio-editor label :is(input:not([type=checkbox]), select, textarea) { width: 100%; }
+.studio-editor label.studio-consent { grid-template-columns: auto 1fr; align-items: start; }
+.studio-consent input { margin-top: 6px; accent-color: var(--color-primary); }
+.studio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.studio-list { display: grid; gap: var(--grid-gap); padding: 0; list-style: none; }
+.studio-list li { padding: var(--space-4); background: var(--color-surface-accent); border-radius: var(--radius-card); overflow-wrap: anywhere; }
+.studio-list h2 { margin: var(--space-2) 0; }
+.studio #preview.grid { grid-template-columns: minmax(0, 1fr); }
+.studio #preview .case-card { overflow-wrap: anywhere; }
+@media (max-width: 800px) { .studio-editor { grid-template-columns: minmax(0, 1fr); } }

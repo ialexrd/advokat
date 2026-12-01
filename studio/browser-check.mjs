@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { createStudioServer } from './server.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const output = process.argv[2];
+if (!output) throw Error('Укажите локальную папку скриншотов.');
+mkdirSync(output, { recursive: true });
+const server = createStudioServer();
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const origin = 'http://127.0.0.1:' + server.address().port;
+let browser;
+try {
+  browser = await chromium.launch({ channel: 'chrome' });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
+  const shot = name => page.screenshot({ path: join(output, name + '.png') });
+  await page.goto(origin);
+  await shot('studio-login');
+  await page.getByRole('button', { name: 'Войти в тестовый кабинет' }).click();
+  await page.getByRole('button', { name: 'Имитировать второй фактор' }).click();
+  await page.locator('#cases li').first().waitFor();
+  assert.equal(await page.locator('#cases li').count(), 12);
+  await shot('studio-list');
+  await page.locator('#new').click();
+  const form = page.locator('#editor');
+  assert.equal(await form.locator('[name]').count(), 5);
+  await form.locator('[name=category]').selectOption('Гражданские дела');
+  await form.locator('[name=title]').fill('Вымышленный пример для проверки');
+  await form.getByRole('button', { name: 'Сохранить черновик' }).click();
+  await page.getByText('Черновик сохранён.').waitFor();
+  await form.locator('[name=summary]').fill('Краткое описание вымышленного дела.');
+  await page.locator('#privacy').check();
+  await form.locator('[name=circumstances]').fill('Обстоятельства вымышленного дела.');
+  assert.equal(await page.locator('#privacy').isChecked(), false);
+  await form.locator('[name=result]').fill('Результат вымышленного дела.');
+  await page.evaluate(() => document.fonts.ready);
+  await shot('studio-editor');
+  await page.locator('#preview').screenshot({ path: join(output, 'studio-preview-closed.png') });
+  const summary = page.locator('#preview summary');
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  assert(await page.locator('#preview details').evaluate(e => e.open));
+  await form.locator('[name=result]').fill('Проверенный локальный результат.');
+  assert(await page.locator('#preview details').evaluate(e => e.open));
+  await page.locator('#preview').screenshot({ path: join(output, 'studio-preview-open.png') });
+  for (const width of [1440, 1280, 1024, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'overflow at ' + width);
+    if (width === 390) await shot('studio-mobile');
+  }
+  await page.locator('#privacy').check();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#publish').click();
+  await page.getByText('Дело опубликовано локально. Рабочий сайт не менялся.').waitFor();
+  const catalog = await (await page.request.get(origin + '/public-preview/practice')).text();
+  assert.match(catalog, /Вымышленный пример для проверки/);
+  await page.locator('#cancel').click();
+  const row = page.locator('#cases li').filter({ hasText: 'Вымышленный пример для проверки' });
+  page.once('dialog', dialog => dialog.accept());
+  await row.getByText('Снять с публикации').click();
+  await page.getByText('Дело снято в локальном превью.').waitFor();
+  assert(!(await (await page.request.get(origin + '/public-preview/practice')).text()).includes('Вымышленный пример для проверки'));
+  await page.locator('#logout').click();
+  await page.getByRole('button', { name: 'Войти в тестовый кабинет' }).waitFor();
+  console.log('Chrome: login, draft, preview, publication, withdrawal, logout and widths passed.');
+} finally {
+  if (browser) await browser.close();
+  server.close();
+}

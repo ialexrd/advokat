@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дела из практики — ADVokatvia Studio</title>
+<link rel="stylesheet" href="/assets/design-tokens.css"><link rel="stylesheet" href="/assets/inner.css">
+<link rel="stylesheet" href="/assets/shared-layout.css"><link rel="stylesheet" href="/assets/bento.css"><link rel="stylesheet" href="/studio/studio.css"></head>
+<body class="inner-page"><main class="studio">
+  <header class="studio-bar"><img src="/assets/logo-gold.png" width="48" height="48" alt=""><strong>ADVokatvia Studio</strong><button id="logout" class="ui-button ui-button--inverse ui-button--compact">Выйти</button></header>
+  <p class="studio-warning">Локальный деморежим. Только вымышленные данные. Публикация изменяет локальное превью.</p>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="list-view" class="studio-panel">
+    <h1>Дела из практики</h1>
+    <div class="studio-controls"><button id="new" class="ui-button ui-button--primary">Новое дело</button>
+    <label>Статус <select id="filter"><option value="">Все</option><option value="published">Опубликованные</option><option value="draft">Черновики</option><option value="withdrawn">Снятые</option></select></label>
+    <label>Поиск <input id="search" type="search" placeholder="Название или категория"></label>
+    <button id="refresh" class="ui-button ui-button--tertiary ui-button--compact">Обновить</button></div>
+    <ul class="studio-list" id="cases"></ul>
+  </section>
+  <section id="edit-view" class="studio-editor" hidden>
+    <form class="studio-panel" id="editor" novalidate>
+      <h1 id="editor-title">Новое дело</h1>
+      <p>Добавляйте только текст для публичной карточки. Не вводите документы и сведения, по которым можно опознать доверителей.</p>
+      <label>Категория дела<select name="category"><option value="">Выберите категорию</option></select></label>
+      <label>Название дела<input name="title" maxlength="180"></label>
+      <label>Краткое описание<textarea name="summary" maxlength="800" rows="3"></textarea></label>
+      <label>Обстоятельства<textarea name="circumstances" maxlength="12000" rows="5"></textarea></label>
+      <label>Результат<textarea name="result" maxlength="12000" rows="5"></textarea></label>
+      <label class="studio-consent"><input type="checkbox" id="privacy">Подтверждаю, что публикация проверена на соблюдение адвокатской тайны и требований к персональным данным.</label>
+      <div class="studio-controls">
+        <button class="ui-button ui-button--secondary" type="submit">Сохранить черновик</button>
+        <button id="publish" class="ui-button ui-button--primary" type="button">Опубликовать локально</button>
+        <button id="cancel" class="ui-button ui-button--tertiary" type="button">Отмена</button>
+      </div>
+    </form>
+    <aside class="studio-panel" id="content"><h2>Предпросмотр</h2><div class="grid" id="preview"></div></aside>
+  </section>
+</main><script type="module" src="/studio/editor.mjs"></script></body></html>
