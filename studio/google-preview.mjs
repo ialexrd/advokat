@@ -1,4 +1,4 @@
-import { card, categories, fields } from './card.mjs';
+import { card, categories, fields, validate } from './card.mjs';
 
 const config = {
   apiKey: 'AIzaSyDq5Ca2NFCenP6gQpfrcgm2RWG5-e_Ip6M',
@@ -14,6 +14,12 @@ const status = document.getElementById('google-status');
 const editor = document.getElementById('google-editor');
 const form = document.getElementById('preview-form');
 const preview = document.getElementById('preview');
+const confirmation = document.getElementById('preview-confirm');
+const publicationButton = document.getElementById('preview-publish');
+const publicationStatus = document.getElementById('preview-publish-status');
+const workerUrl = 'https://advokatvia-studio.alex-zzzz-99.workers.dev';
+const values = () => Object.fromEntries(fields.map(key => [key, form.elements[key].value]));
+let publicationId;
 const placeholders = { category: 'Категория дела', title: 'Название дела', summary: 'Краткое описание', circumstances: 'Обстоятельства дела', result: 'Результат дела' };
 for (const category of categories) form.elements.category.add(new Option(category, category));
 
@@ -23,7 +29,14 @@ function render() {
   template.innerHTML = card(data, { open: preview.querySelector('details')?.open });
   preview.replaceChildren(template.content);
 }
-form.addEventListener('input', render);
+form.addEventListener('input', event => {
+  if (event.target !== confirmation) {
+    confirmation.checked = false;
+    publicationId = undefined;
+    publicationStatus.textContent = '';
+  }
+  render();
+});
 form.addEventListener('submit', event => event.preventDefault());
 
 try {
@@ -45,7 +58,7 @@ try {
     status.textContent = active ? 'Вход подтверждён: ' + user.email :
       user ? 'Требуется подтверждённый Google-аккаунт.' : 'Войдите под тестовым Google-аккаунтом.';
     if (active) render();
-    else { form.reset(); preview.replaceChildren(); }
+    else { form.reset(); preview.replaceChildren(); publicationId = undefined; publicationStatus.textContent = ''; }
   });
   login.disabled = false;
   login.addEventListener('click', async () => {
@@ -72,7 +85,7 @@ try {
     let message;
     try {
       const token = await user.getIdToken();
-      const response = await fetch('https://advokatvia-studio.alex-zzzz-99.workers.dev/verify', {
+      const response = await fetch(workerUrl + '/verify', {
         method: 'POST', headers: { Authorization: 'Bearer ' + token }, credentials: 'omit'
       });
       message = response.ok && (await response.json()).ok === true
@@ -82,6 +95,38 @@ try {
       if (auth.currentUser === user) workerStatus.textContent = message;
       workerCheck.disabled = false;
     }
+  });
+  form.addEventListener('submit', async () => {
+    if (publicationButton.disabled) return;
+    const user = auth.currentUser;
+    if (!user || !confirmation.checked) {
+      publicationStatus.textContent = 'Сначала войдите и подтвердите проверку текста.';
+      return;
+    }
+    let data;
+    try { data = validate(values(), true); }
+    catch (error) { publicationStatus.textContent = error.message; return; }
+    publicationId ??= crypto.randomUUID();
+    const id = publicationId;
+    publicationButton.disabled = true;
+    publicationStatus.textContent = 'Проверяем карточку и доступ к GitHub…';
+    const show = message => {
+      if (auth.currentUser === user && publicationId === id) publicationStatus.textContent = message;
+    };
+    try {
+      const token = await user.getIdToken();
+      if (auth.currentUser !== user || publicationId !== id) return;
+      const response = await fetch(workerUrl + '/publish', {
+        method: 'POST', credentials: 'omit',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, data, confirmed: true })
+      });
+      const result = await response.json();
+      show(response.ok && result.state === 'dry-run'
+        ? 'Проверка пройдена. Карточка подготовлена, сайт не изменился.'
+        : 'Проверка не прошла (' + (result.code || response.status) + ').');
+    } catch { show('Не удалось связаться с Worker. Проверьте его версию и повторите.'); }
+    finally { publicationButton.disabled = false; }
   });
 } catch {
   status.textContent = 'Firebase не загрузился. Проверьте подключение и обновите страницу.';

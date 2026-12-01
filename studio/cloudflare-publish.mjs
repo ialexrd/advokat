@@ -1,0 +1,59 @@
+import { validate } from './card.mjs';
+import { extract, mark, renderPage } from './generate.mjs';
+
+const repo = 'https://api.github.com/repos/ialexrd/advokat';
+const branch = 'gh-pages';
+const catalog = 'praktika/index.html';
+const dataFile = 'data/practice-published.json';
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+
+export async function publishCase(env, input, request = fetch) {
+  if (!env.GITHUB_TOKEN) throw Error('github-unconfigured');
+  if (input?.confirmed !== true || !uuid.test(input?.id ?? '')) throw Error('invalid-input');
+  const data = validate(input.data, true);
+  const anchor = 'delo-' + input.id;
+  const api = async (endpoint, method = 'GET', body) => {
+    const response = await request(repo + endpoint, {
+      method, headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github+json',
+        'User-Agent': 'ADVokatvia-Studio', 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    if (!response.ok) throw Error('github-' + response.status);
+    return response.json();
+  };
+  const ref = await api('/git/ref/heads/' + branch);
+  const head = ref.object.sha;
+  const commit = await api('/git/commits/' + head);
+  const read = async file => {
+    const result = await api('/contents/' + file + '?ref=' + head);
+    if (result.encoding !== 'base64') throw Error('unexpected-file');
+    return new TextDecoder().decode(Uint8Array.from(atob(result.content.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  };
+  const html = await read(catalog);
+  const marker = '<!-- practice:catalog:start -->';
+  let state;
+  let template = html;
+  if (html.includes(marker)) {
+    state = JSON.parse(await read(dataFile));
+  } else {
+    const rows = extract(html);
+    if (!rows.length || rows.length !== (html.match(/<article class="case-card" id="delo-/g) ?? []).length) throw Error('catalog-shape');
+    state = { homeOrder: [], cases: rows.map(({ anchor, data }) => ({ anchor, data })) };
+    template = mark(html, 'catalog', rows);
+  }
+  const existing = state.cases.find(row => row.anchor === anchor);
+  if (existing && JSON.stringify(existing.data) !== JSON.stringify(data)) throw Error('case-conflict');
+  if (existing) return { state: 'submitted', anchor, commit: head };
+  const next = { ...state, cases: [{ anchor, data }, ...state.cases] };
+  const generated = renderPage(template, 'catalog', next.cases, true);
+  if (env.PUBLISH_ENABLED !== 'true') return { state: 'dry-run', anchor };
+  const tree = await api('/git/trees', 'POST', { base_tree: commit.tree.sha, tree: [
+    { path: catalog, mode: '100644', type: 'blob', content: generated },
+    { path: dataFile, mode: '100644', type: 'blob', content: JSON.stringify(next, null, 2) + '\n' }
+  ] });
+  const nextCommit = await api('/git/commits', 'POST', {
+    message: 'Добавить дело в судебную практику', tree: tree.sha, parents: [head]
+  });
+  await api('/git/refs/heads/' + branch, 'PATCH', { sha: nextCommit.sha, force: false });
+  return { state: 'submitted', anchor, commit: nextCommit.sha };
+}

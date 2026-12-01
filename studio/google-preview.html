@@ -26,6 +26,9 @@
       <label>Краткое описание<textarea name="summary" maxlength="800" rows="3"></textarea></label>
       <label>Обстоятельства<textarea name="circumstances" maxlength="12000" rows="5"></textarea></label>
       <label>Результат<textarea name="result" maxlength="12000" rows="5"></textarea></label>
+      <label class="studio-consent"><input type="checkbox" id="preview-confirm">Подтверждаю проверку текста на адвокатскую тайну и персональные данные.</label>
+      <button id="preview-publish" class="ui-button ui-button--primary" type="submit">Проверить публикацию</button>
+      <p id="preview-publish-status" role="status"></p>
     </form>
     <aside class="studio-panel" id="content"><h2>Предпросмотр</h2><div class="grid" id="preview"></div></aside>
   </section>

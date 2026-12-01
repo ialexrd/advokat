@@ -1,3 +1,5 @@
+import { publishCase } from './cloudflare-publish.mjs';
+
 const project = 'advokatvia';
 const keyUrl = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const origins = new Set(['http://localhost:8767', 'https://ialexrd.github.io']);
@@ -46,10 +48,10 @@ export default {
     if (origins.has(origin)) headers['Access-Control-Allow-Origin'] = origin;
     const json = (body, status) => Response.json(body, { status, headers });
     if (url.pathname === '/health' && request.method === 'GET') return json({ status: 'ok', mode: 'auth-check' }, 200);
-    if (url.pathname !== '/verify') return json({ ok: false }, 404);
+    if (!['/verify', '/publish'].includes(url.pathname)) return json({ ok: false }, 404);
     if (!origins.has(origin)) return json({ ok: false }, 403);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
-      ...headers, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization'
+      ...headers, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type'
     } });
     if (request.method !== 'POST') return json({ ok: false }, 405);
     if (!env.ALLOWED_FIREBASE_UID) return json({ ok: false }, 503);
@@ -57,6 +59,20 @@ export default {
     const uid = await verifyFirebase(token, getKeys);
     if (!uid) return json({ ok: false }, 401);
     if (uid !== env.ALLOWED_FIREBASE_UID) return json({ ok: false }, 403);
-    return json({ ok: true }, 200);
+    if (url.pathname === '/verify') return json({ ok: true }, 200);
+    if (env.PUBLISH_ENABLED === 'true') {
+      // The preview has no MFA enrollment yet. Keep live writes unavailable.
+      return json({ ok: false, code: 'live-publication-not-enabled' }, 403);
+    }
+    try {
+      const body = await request.text();
+      if (body.length > 100_000) return json({ ok: false }, 413);
+      return json({ ok: true, ...(await publishCase({ GITHUB_TOKEN: env.GITHUB_TOKEN }, JSON.parse(body))) }, 200);
+    } catch (error) {
+      const code = error.message;
+      if (code === 'github-unconfigured') return json({ ok: false, code }, 503);
+      if (/^(github-\d+|catalog-shape|unexpected-file|case-conflict)$/.test(code)) return json({ ok: false, code }, 502);
+      return json({ ok: false, code: 'invalid-input' }, 400);
+    }
   }
 };
