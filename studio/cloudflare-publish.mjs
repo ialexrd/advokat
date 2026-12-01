@@ -16,10 +16,46 @@ export async function withdrawCase(env, input, request = fetch) {
 }
 
 async function updateCase(env, input, action, request) {
-  if (!env.GITHUB_TOKEN) throw Error('github-unconfigured');
   if (input?.confirmed !== true || !uuid.test(input?.id ?? '')) throw Error('invalid-input');
   const data = action === 'publish' ? validate(input.data, true) : null;
   const anchor = 'delo-' + input.id;
+  const { api, head, state, template } = await readCatalog(env, request);
+  const existing = state.cases.find(row => row.anchor === anchor);
+  if (action === 'publish' && existing && JSON.stringify(existing.data) !== JSON.stringify(data)) throw Error('case-conflict');
+  if ((action === 'publish' && existing) || (action === 'withdraw' && !existing)) {
+    return { state: 'unchanged', anchor, commit: head };
+  }
+  const cases = action === 'publish'
+    ? [{ anchor, data }, ...state.cases]
+    : state.cases.filter(row => row.anchor !== anchor);
+  const next = { ...state, cases };
+  const generated = renderPage(template, 'catalog', next.cases, true);
+  if (env.PUBLISH_ENABLED !== 'true') return { state: 'dry-run', anchor };
+  const commit = await api('/git/commits/' + head);
+  const tree = await api('/git/trees', 'POST', { base_tree: commit.tree.sha, tree: [
+    { path: catalog, mode: '100644', type: 'blob', content: generated },
+    { path: dataFile, mode: '100644', type: 'blob', content: JSON.stringify(next, null, 2) + '\n' }
+  ] });
+  const nextCommit = await api('/git/commits', 'POST', {
+    message: action === 'publish' ? 'Добавить дело в судебную практику' : 'Снять дело с публикации',
+    tree: tree.sha, parents: [head]
+  });
+  await api('/git/refs/heads/' + branch, 'PATCH', { sha: nextCommit.sha, force: false });
+  return { state: 'submitted', anchor, commit: nextCommit.sha };
+}
+
+export async function listPublishedCases(env, request = fetch) {
+  const { state } = await readCatalog(env, request);
+  return state.cases.flatMap(({ anchor, data }) => {
+    const id = anchor.slice('delo-'.length);
+    return anchor.startsWith('delo-') && uuid.test(id)
+      ? [{ id, title: data.title, category: data.category }]
+      : [];
+  });
+}
+
+async function readCatalog(env, request) {
+  if (!env.GITHUB_TOKEN) throw Error('github-unconfigured');
   const api = async (endpoint, method = 'GET', body) => {
     const response = await request(repo + endpoint, {
       method, headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github+json',
@@ -31,7 +67,6 @@ async function updateCase(env, input, action, request) {
   };
   const ref = await api('/git/ref/heads/' + branch);
   const head = ref.object.sha;
-  const commit = await api('/git/commits/' + head);
   const read = async file => {
     const result = await api('/contents/' + file + '?ref=' + head);
     if (result.encoding !== 'base64') throw Error('unexpected-file');
@@ -49,25 +84,5 @@ async function updateCase(env, input, action, request) {
     state = { homeOrder: [], cases: rows.map(({ anchor, data }) => ({ anchor, data })) };
     template = mark(html, 'catalog', rows);
   }
-  const existing = state.cases.find(row => row.anchor === anchor);
-  if (action === 'publish' && existing && JSON.stringify(existing.data) !== JSON.stringify(data)) throw Error('case-conflict');
-  if ((action === 'publish' && existing) || (action === 'withdraw' && !existing)) {
-    return { state: 'unchanged', anchor, commit: head };
-  }
-  const cases = action === 'publish'
-    ? [{ anchor, data }, ...state.cases]
-    : state.cases.filter(row => row.anchor !== anchor);
-  const next = { ...state, cases };
-  const generated = renderPage(template, 'catalog', next.cases, true);
-  if (env.PUBLISH_ENABLED !== 'true') return { state: 'dry-run', anchor };
-  const tree = await api('/git/trees', 'POST', { base_tree: commit.tree.sha, tree: [
-    { path: catalog, mode: '100644', type: 'blob', content: generated },
-    { path: dataFile, mode: '100644', type: 'blob', content: JSON.stringify(next, null, 2) + '\n' }
-  ] });
-  const nextCommit = await api('/git/commits', 'POST', {
-    message: action === 'publish' ? 'Добавить дело в судебную практику' : 'Снять дело с публикации',
-    tree: tree.sha, parents: [head]
-  });
-  await api('/git/refs/heads/' + branch, 'PATCH', { sha: nextCommit.sha, force: false });
-  return { state: 'submitted', anchor, commit: nextCommit.sha };
+  return { api, head, state, template };
 }

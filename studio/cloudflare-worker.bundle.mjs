@@ -27,6 +27,7 @@ export function card(data, { anchor, open = false } = {}) {
     + paragraphs(data.circumstances) + '<h4>Результат</h4>' + paragraphs(data.result) + '</details></article>';
 }
 
+
 const pattern = /<article class="case-card"(?: id="(delo-[^"]+)")? data-reveal="up"><small>(.*?)<\/small><h3>(.*?)<\/h3><p>(.*?)<\/p><details><summary>Подробнее о деле<\/summary><h4>Обстоятельства<\/h4><p>(.*?)<\/p><h4>Результат<\/h4><p>(.*?)<\/p><\/details><\/article>/gs;
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: '\u00a0' };
 
@@ -60,6 +61,7 @@ export function mark(html, marker, rows) {
     + '\n<!-- practice:' + marker + ':end -->' + html.slice(end);
 }
 
+
 const repo = 'https://api.github.com/repos/ialexrd/advokat';
 const branch = 'gh-pages';
 const catalog = 'praktika/index.html';
@@ -75,10 +77,46 @@ export async function withdrawCase(env, input, request = fetch) {
 }
 
 async function updateCase(env, input, action, request) {
-  if (!env.GITHUB_TOKEN) throw Error('github-unconfigured');
   if (input?.confirmed !== true || !uuid.test(input?.id ?? '')) throw Error('invalid-input');
   const data = action === 'publish' ? validate(input.data, true) : null;
   const anchor = 'delo-' + input.id;
+  const { api, head, state, template } = await readCatalog(env, request);
+  const existing = state.cases.find(row => row.anchor === anchor);
+  if (action === 'publish' && existing && JSON.stringify(existing.data) !== JSON.stringify(data)) throw Error('case-conflict');
+  if ((action === 'publish' && existing) || (action === 'withdraw' && !existing)) {
+    return { state: 'unchanged', anchor, commit: head };
+  }
+  const cases = action === 'publish'
+    ? [{ anchor, data }, ...state.cases]
+    : state.cases.filter(row => row.anchor !== anchor);
+  const next = { ...state, cases };
+  const generated = renderPage(template, 'catalog', next.cases, true);
+  if (env.PUBLISH_ENABLED !== 'true') return { state: 'dry-run', anchor };
+  const commit = await api('/git/commits/' + head);
+  const tree = await api('/git/trees', 'POST', { base_tree: commit.tree.sha, tree: [
+    { path: catalog, mode: '100644', type: 'blob', content: generated },
+    { path: dataFile, mode: '100644', type: 'blob', content: JSON.stringify(next, null, 2) + '\n' }
+  ] });
+  const nextCommit = await api('/git/commits', 'POST', {
+    message: action === 'publish' ? 'Добавить дело в судебную практику' : 'Снять дело с публикации',
+    tree: tree.sha, parents: [head]
+  });
+  await api('/git/refs/heads/' + branch, 'PATCH', { sha: nextCommit.sha, force: false });
+  return { state: 'submitted', anchor, commit: nextCommit.sha };
+}
+
+export async function listPublishedCases(env, request = fetch) {
+  const { state } = await readCatalog(env, request);
+  return state.cases.flatMap(({ anchor, data }) => {
+    const id = anchor.slice('delo-'.length);
+    return anchor.startsWith('delo-') && uuid.test(id)
+      ? [{ id, title: data.title, category: data.category }]
+      : [];
+  });
+}
+
+async function readCatalog(env, request) {
+  if (!env.GITHUB_TOKEN) throw Error('github-unconfigured');
   const api = async (endpoint, method = 'GET', body) => {
     const response = await request(repo + endpoint, {
       method, headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github+json',
@@ -90,7 +128,6 @@ async function updateCase(env, input, action, request) {
   };
   const ref = await api('/git/ref/heads/' + branch);
   const head = ref.object.sha;
-  const commit = await api('/git/commits/' + head);
   const read = async file => {
     const result = await api('/contents/' + file + '?ref=' + head);
     if (result.encoding !== 'base64') throw Error('unexpected-file');
@@ -108,28 +145,9 @@ async function updateCase(env, input, action, request) {
     state = { homeOrder: [], cases: rows.map(({ anchor, data }) => ({ anchor, data })) };
     template = mark(html, 'catalog', rows);
   }
-  const existing = state.cases.find(row => row.anchor === anchor);
-  if (action === 'publish' && existing && JSON.stringify(existing.data) !== JSON.stringify(data)) throw Error('case-conflict');
-  if ((action === 'publish' && existing) || (action === 'withdraw' && !existing)) {
-    return { state: 'unchanged', anchor, commit: head };
-  }
-  const cases = action === 'publish'
-    ? [{ anchor, data }, ...state.cases]
-    : state.cases.filter(row => row.anchor !== anchor);
-  const next = { ...state, cases };
-  const generated = renderPage(template, 'catalog', next.cases, true);
-  if (env.PUBLISH_ENABLED !== 'true') return { state: 'dry-run', anchor };
-  const tree = await api('/git/trees', 'POST', { base_tree: commit.tree.sha, tree: [
-    { path: catalog, mode: '100644', type: 'blob', content: generated },
-    { path: dataFile, mode: '100644', type: 'blob', content: JSON.stringify(next, null, 2) + '\n' }
-  ] });
-  const nextCommit = await api('/git/commits', 'POST', {
-    message: action === 'publish' ? 'Добавить дело в судебную практику' : 'Снять дело с публикации',
-    tree: tree.sha, parents: [head]
-  });
-  await api('/git/refs/heads/' + branch, 'PATCH', { sha: nextCommit.sha, force: false });
-  return { state: 'submitted', anchor, commit: nextCommit.sha };
+  return { api, head, state, template };
 }
+
 
 const project = 'advokatvia';
 const keyUrl = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -179,7 +197,7 @@ export default {
     if (origins.has(origin)) headers['Access-Control-Allow-Origin'] = origin;
     const json = (body, status) => Response.json(body, { status, headers });
     if (url.pathname === '/health' && request.method === 'GET') return json({ status: 'ok', mode: 'auth-check' }, 200);
-    if (!['/verify', '/publish'].includes(url.pathname)) return json({ ok: false }, 404);
+    if (!['/verify', '/publish', '/cases', '/withdraw'].includes(url.pathname)) return json({ ok: false }, 404);
     if (!origins.has(origin)) return json({ ok: false }, 403);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
       ...headers, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type'
@@ -192,14 +210,17 @@ export default {
     if (uid !== env.ALLOWED_FIREBASE_UID) return json({ ok: false }, 403);
     if (url.pathname === '/verify') return json({ ok: true }, 200);
     try {
+      if (url.pathname === '/cases') return json({ ok: true, cases: await listPublishedCases(env) }, 200);
       const body = await request.text();
       if (body.length > 100_000) return json({ ok: false }, 413);
       const input = JSON.parse(body);
-      const live = input?.mode === 'live';
+      const withdrawing = url.pathname === '/withdraw';
+      const live = withdrawing || input?.mode === 'live';
       if (live && env.PUBLISH_ENABLED !== 'true') {
         return json({ ok: false, code: 'live-publication-not-enabled' }, 403);
       }
-      return json({ ok: true, ...(await publishCase({
+      const update = withdrawing ? withdrawCase : publishCase;
+      return json({ ok: true, ...(await update({
         GITHUB_TOKEN: env.GITHUB_TOKEN,
         PUBLISH_ENABLED: live ? 'true' : 'false'
       }, input)) }, 200);

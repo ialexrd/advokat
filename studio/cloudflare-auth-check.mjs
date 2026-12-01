@@ -1,4 +1,4 @@
-import { publishCase } from './cloudflare-publish.mjs';
+import { listPublishedCases, publishCase, withdrawCase } from './cloudflare-publish.mjs';
 
 const project = 'advokatvia';
 const keyUrl = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -48,7 +48,7 @@ export default {
     if (origins.has(origin)) headers['Access-Control-Allow-Origin'] = origin;
     const json = (body, status) => Response.json(body, { status, headers });
     if (url.pathname === '/health' && request.method === 'GET') return json({ status: 'ok', mode: 'auth-check' }, 200);
-    if (!['/verify', '/publish'].includes(url.pathname)) return json({ ok: false }, 404);
+    if (!['/verify', '/publish', '/cases', '/withdraw'].includes(url.pathname)) return json({ ok: false }, 404);
     if (!origins.has(origin)) return json({ ok: false }, 403);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
       ...headers, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type'
@@ -61,14 +61,17 @@ export default {
     if (uid !== env.ALLOWED_FIREBASE_UID) return json({ ok: false }, 403);
     if (url.pathname === '/verify') return json({ ok: true }, 200);
     try {
+      if (url.pathname === '/cases') return json({ ok: true, cases: await listPublishedCases(env) }, 200);
       const body = await request.text();
       if (body.length > 100_000) return json({ ok: false }, 413);
       const input = JSON.parse(body);
-      const live = input?.mode === 'live';
+      const withdrawing = url.pathname === '/withdraw';
+      const live = withdrawing || input?.mode === 'live';
       if (live && env.PUBLISH_ENABLED !== 'true') {
         return json({ ok: false, code: 'live-publication-not-enabled' }, 403);
       }
-      return json({ ok: true, ...(await publishCase({
+      const update = withdrawing ? withdrawCase : publishCase;
+      return json({ ok: true, ...(await update({
         GITHUB_TOKEN: env.GITHUB_TOKEN,
         PUBLISH_ENABLED: live ? 'true' : 'false'
       }, input)) }, 200);

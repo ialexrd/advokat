@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { publishCase, withdrawCase } from './cloudflare-publish.mjs';
+import { listPublishedCases, publishCase, withdrawCase } from './cloudflare-publish.mjs';
 
 const original = execFileSync('git', ['show', '77d1c75:praktika/index.html'], { encoding: 'utf8' });
 const input = { id: '00000000-0000-4000-8000-000000000001', confirmed: true, data: {
@@ -71,4 +71,17 @@ test('withdraw only removes newly added case, updates HTML and data, and can be 
   assert.equal((await withdrawCase(env, removal, mock.request)).state, 'unchanged');
   assert.equal(mock.writes.length, 6);
   await assert.rejects(() => withdrawCase(env, { id: '1', confirmed: true }, mock.request), /invalid-input/);
+});
+
+test('list exposes only manageable cases and never writes', async () => {
+  const mock = github();
+  const env = { GITHUB_TOKEN: 'fixture', PUBLISH_ENABLED: 'true' };
+  assert.deepEqual(await listPublishedCases(env, mock.request), []);
+  await publishCase(env, input, mock.request);
+  assert.deepEqual(await listPublishedCases(env, mock.request), [
+    { id: input.id, title: input.data.title, category: input.data.category }
+  ]);
+  assert.equal(mock.writes.length, 3);
+  await withdrawCase(env, { id: input.id, confirmed: true }, mock.request);
+  assert.deepEqual(await listPublishedCases(env, mock.request), []);
 });
