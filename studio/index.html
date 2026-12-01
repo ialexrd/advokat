@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../assets/inner.css">
 <link rel="stylesheet" href="../assets/shared-layout.css">
 <link rel="stylesheet" href="../assets/bento.css">
-<link rel="stylesheet" href="./studio.css?v=editor-layout">
+<link rel="stylesheet" href="./studio.css?v=cases">
 </head><body class="inner-page"><main class="studio studio-google">
   <section class="studio-panel studio-login" aria-labelledby="studio-title">
     <header class="studio-login-brand">
@@ -44,4 +44,11 @@
       <div class="grid" id="preview"></div>
     </aside>
   </section>
-</main><script type="module" src="./google-preview.mjs?v=publish"></script></body></html>
+  <section class="studio-panel studio-published" id="published-cases" aria-labelledby="published-title" hidden>
+    <h2 id="published-title">Опубликованные дела</h2>
+    <p class="studio-panel-hint">Здесь показаны дела, добавленные через кабинет.</p>
+    <button id="refresh-cases" class="ui-button ui-button--secondary" type="button">Обновить список</button>
+    <p id="cases-status" role="status"></p>
+    <ul class="studio-list" id="cases-list"></ul>
+  </section>
+</main><script type="module" src="./google-preview.mjs?v=cases"></script></body></html>
