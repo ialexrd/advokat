@@ -44,6 +44,29 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 1
   color: var(--color-text);
 }
 .studio-google .studio-login #google-worker-status:empty { display: none; }
+.studio-google:not(:has(#google-editor[hidden])) .studio-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: none;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  gap: var(--space-2) var(--space-3);
+  background: var(--color-navy);
+  color: var(--color-on-dark);
+}
+.studio-google:not(:has(#google-editor[hidden])) .studio-login h1,
+.studio-google:not(:has(#google-editor[hidden])) .studio-login-description { display: none; }
+.studio-google:not(:has(#google-editor[hidden])) .studio-login-mark { background: transparent; }
+.studio-google:not(:has(#google-editor[hidden])) .studio-login [role="status"] { color: var(--color-surface-accent); }
+.studio-google:not(:has(#google-editor[hidden])) #google-status { flex: 1 1 220px; }
+.studio-google:not(:has(#google-editor[hidden])) #google-worker-status { flex-basis: 100%; }
+.studio-google .studio-editor h2 { margin: 0 0 var(--space-2); font-size: var(--font-h3); }
+.studio-google .studio-panel-hint { margin: 0 0 var(--space-6); color: var(--color-muted); font-size: var(--font-caption); }
+.studio-google .studio-preview-panel { background: var(--color-surface-subtle); }
+@media (min-width: 801px) {
+  .studio-google .studio-preview-panel { position: sticky; top: var(--space-4); }
+}
 .studio h1 { margin: 0 0 var(--space-4); }
 .studio-editor { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: var(--grid-gap); }
 .studio-editor label { display: grid; gap: var(--space-2); margin: var(--space-4) 0; }
