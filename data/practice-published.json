@@ -2,16 +2,6 @@
   "homeOrder": [],
   "cases": [
     {
-      "anchor": "delo-626e330d-ee04-4896-a4af-299632878714",
-      "data": {
-        "category": "Уголовные дела",
-        "title": "Название дела",
-        "summary": "Название дела",
-        "circumstances": "Название дела",
-        "result": "Название дела"
-      }
-    },
-    {
       "anchor": "delo-1",
       "data": {
         "category": "Гражданские дела",
