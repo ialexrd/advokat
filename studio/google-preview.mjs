@@ -8,6 +8,8 @@ const config = {
 };
 const login = document.getElementById('google-login');
 const logout = document.getElementById('google-logout');
+const workerCheck = document.getElementById('google-worker-check');
+const workerStatus = document.getElementById('google-worker-status');
 const status = document.getElementById('google-status');
 const editor = document.getElementById('google-editor');
 const form = document.getElementById('preview-form');
@@ -38,6 +40,8 @@ try {
     editor.hidden = !active;
     login.hidden = Boolean(user);
     logout.hidden = !user;
+    workerCheck.hidden = !active;
+    workerStatus.textContent = '';
     status.textContent = active ? 'Вход подтверждён: ' + user.email :
       user ? 'Требуется подтверждённый Google-аккаунт.' : 'Войдите под тестовым Google-аккаунтом.';
     if (active) render();
@@ -60,6 +64,24 @@ try {
   logout.addEventListener('click', async () => {
     try { await sdk.signOut(auth); }
     catch { status.textContent = 'Не удалось выйти. Закройте вкладку и откройте её заново.'; }
+  });
+  workerCheck.addEventListener('click', async () => {
+    workerCheck.disabled = true;
+    workerStatus.textContent = 'Проверяем доступ…';
+    const user = auth.currentUser;
+    let message;
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch('https://advokatvia-studio.alex-zzzz-99.workers.dev/verify', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token }, credentials: 'omit'
+      });
+      message = response.ok && (await response.json()).ok === true
+        ? 'Worker подтвердил доступ.' : 'Worker не подтвердил доступ (' + response.status + ').';
+    } catch { message = 'Проверка недоступна. Убедитесь, что новый код Worker развёрнут.'; }
+    finally {
+      if (auth.currentUser === user) workerStatus.textContent = message;
+      workerCheck.disabled = false;
+    }
   });
 } catch {
   status.textContent = 'Firebase не загрузился. Проверьте подключение и обновите страницу.';
