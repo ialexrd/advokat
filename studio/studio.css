@@ -43,7 +43,6 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 1
   background: var(--color-surface-accent);
   color: var(--color-text);
 }
-.studio-google .studio-login #google-worker-status:empty { display: none; }
 .studio-google:not(:has(#google-editor[hidden])) .studio-login {
   display: flex;
   flex-wrap: wrap;
@@ -60,7 +59,6 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 1
 .studio-google:not(:has(#google-editor[hidden])) .studio-login-mark { background: transparent; }
 .studio-google:not(:has(#google-editor[hidden])) .studio-login [role="status"] { color: var(--color-surface-accent); }
 .studio-google:not(:has(#google-editor[hidden])) #google-status { flex: 1 1 220px; }
-.studio-google:not(:has(#google-editor[hidden])) #google-worker-status { flex-basis: 100%; }
 .studio-google .studio-editor h2 { margin: 0 0 var(--space-2); font-size: var(--font-h3); }
 .studio-google .studio-panel-hint { margin: 0 0 var(--space-6); color: var(--color-muted); font-size: var(--font-caption); }
 .studio-google .studio-preview-panel { background: var(--color-surface-subtle); }
@@ -93,3 +91,8 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 1
 }
 .studio-published .studio-list p { margin: 0; color: var(--color-muted); }
 .studio-published .studio-list:empty, .studio-published [role="status"]:empty { display: none; }
+
+.studio-diagnostics { margin-top: var(--grid-gap); }
+.studio-diagnostics summary { cursor: pointer; }
+.studio-diagnostics[open] .ui-button { margin-top: var(--space-3); }
+.studio-diagnostics [role="status"]:empty { display: none; }

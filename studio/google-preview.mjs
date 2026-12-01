@@ -8,6 +8,7 @@ const config = {
 };
 const login = document.getElementById('google-login');
 const logout = document.getElementById('google-logout');
+const diagnostics = document.getElementById('studio-diagnostics');
 const workerCheck = document.getElementById('google-worker-check');
 const workerStatus = document.getElementById('google-worker-status');
 const status = document.getElementById('google-status');
@@ -155,7 +156,8 @@ try {
     status.removeAttribute('data-error');
     login.hidden = Boolean(user);
     logout.hidden = !user;
-    workerCheck.hidden = !active;
+    diagnostics.hidden = !active;
+    if (!active) diagnostics.open = false;
     workerStatus.textContent = '';
     status.textContent = active ? 'Вход подтверждён: ' + user.email :
       user ? 'Требуется подтверждённый Google-аккаунт.' : 'Войдите под тестовым Google-аккаунтом.';
