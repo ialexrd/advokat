@@ -81,3 +81,15 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 1
 .studio #preview.grid { grid-template-columns: minmax(0, 1fr); }
 .studio #preview .case-card { overflow-wrap: anywhere; }
 @media (max-width: 800px) { .studio-editor { grid-template-columns: minmax(0, 1fr); } }
+
+.studio-published { margin-top: var(--grid-gap); }
+.studio-published h2, .studio-published h3 { margin: 0 0 var(--space-2); }
+.studio-published .studio-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.studio-published .studio-list p { margin: 0; color: var(--color-muted); }
+.studio-published .studio-list:empty, .studio-published [role="status"]:empty { display: none; }
