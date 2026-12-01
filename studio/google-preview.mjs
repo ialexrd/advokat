@@ -51,6 +51,7 @@ try {
   sdk.onAuthStateChanged(auth, user => {
     const active = Boolean(user?.emailVerified && user.providerData.some(item => item.providerId === 'google.com'));
     editor.hidden = !active;
+    status.removeAttribute('data-error');
     login.hidden = Boolean(user);
     logout.hidden = !user;
     workerCheck.hidden = !active;
@@ -65,8 +66,9 @@ try {
     login.disabled = true;
     try { await sdk.signInWithPopup(auth, provider); }
     catch (error) {
+      status.dataset.error = '';
       status.textContent = ({
-        'auth/unauthorized-domain': 'Добавьте адрес тестового стенда в Authorized domains в Firebase.',
+        'auth/unauthorized-domain': 'Вход с этого домена пока запрещён. В Firebase → Authentication → Settings → Authorized domains добавьте ' + location.hostname + ' и повторите вход.',
         'auth/operation-not-allowed': 'Включите провайдера Google в Firebase Authentication.',
         'auth/popup-blocked': 'Разрешите всплывающее окно входа и повторите.',
         'auth/popup-closed-by-user': 'Окно входа закрыто. Можно попробовать ещё раз.',
@@ -129,5 +131,6 @@ try {
     finally { publicationButton.disabled = false; }
   });
 } catch {
+  status.dataset.error = '';
   status.textContent = 'Firebase не загрузился. Проверьте подключение и обновите страницу.';
 }

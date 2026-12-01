@@ -7,11 +7,15 @@
 <link rel="stylesheet" href="../assets/inner.css">
 <link rel="stylesheet" href="../assets/shared-layout.css">
 <link rel="stylesheet" href="../assets/bento.css">
-<link rel="stylesheet" href="./studio.css">
-</head><body class="inner-page"><main class="studio">
-  <section class="studio-panel studio-login">
-    <h1>ADVokatvia Studio</h1>
-    <p>Проверка Google-входа и предпросмотра. Используйте вымышленные данные. Текст остаётся в этой вкладке.</p>
+<link rel="stylesheet" href="./studio.css?v=login-centered">
+</head><body class="inner-page"><main class="studio studio-google">
+  <section class="studio-panel studio-login" aria-labelledby="studio-title">
+    <header class="studio-login-brand">
+      <span class="studio-login-mark"><img src="../assets/logo-gold.png" width="48" height="48" alt=""></span>
+      <span>ADVokatvia Studio</span>
+    </header>
+    <h1 id="studio-title">Вход в кабинет</h1>
+    <p class="studio-login-description">Войдите через Google, чтобы открыть редактор судебной практики.</p>
     <p id="google-status" role="status">Загружается Firebase…</p>
     <button id="google-login" type="button" class="ui-button ui-button--primary" disabled>Войти через Google</button>
     <button id="google-logout" type="button" class="ui-button ui-button--secondary" hidden>Выйти</button>
@@ -21,6 +25,7 @@
   <section class="studio-editor" id="google-editor" hidden>
     <form class="studio-panel" id="preview-form" autocomplete="off">
       <h2>Новое дело</h2>
+      <p>Для проверки используйте вымышленные данные.</p>
       <label>Категория дела<select name="category"><option value="">Выберите категорию</option></select></label>
       <label>Название дела<input name="title" maxlength="180"></label>
       <label>Краткое описание<textarea name="summary" maxlength="800" rows="3"></textarea></label>
@@ -32,4 +37,4 @@
     </form>
     <aside class="studio-panel" id="content"><h2>Предпросмотр</h2><div class="grid" id="preview"></div></aside>
   </section>
-</main><script type="module" src="./google-preview.mjs"></script></body></html>
+</main><script type="module" src="./google-preview.mjs?v=login"></script></body></html>
