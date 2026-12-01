@@ -16,6 +16,7 @@ const form = document.getElementById('preview-form');
 const preview = document.getElementById('preview');
 const confirmation = document.getElementById('preview-confirm');
 const publicationButton = document.getElementById('preview-publish');
+const liveButton = document.getElementById('publish-live');
 const publicationStatus = document.getElementById('preview-publish-status');
 const workerUrl = 'https://advokatvia-studio.alex-zzzz-99.workers.dev';
 const values = () => Object.fromEntries(fields.map(key => [key, form.elements[key].value]));
@@ -98,8 +99,9 @@ try {
       workerCheck.disabled = false;
     }
   });
-  form.addEventListener('submit', async () => {
+  form.addEventListener('submit', async event => {
     if (publicationButton.disabled) return;
+    const live = event.submitter === liveButton;
     const user = auth.currentUser;
     if (!user || !confirmation.checked) {
       publicationStatus.textContent = 'Сначала войдите и подтвердите проверку текста.';
@@ -108,10 +110,12 @@ try {
     let data;
     try { data = validate(values(), true); }
     catch (error) { publicationStatus.textContent = error.message; return; }
+    if (live && !confirm('Опубликовать этот текст в общедоступном разделе «Из практики»?')) return;
     publicationId ??= crypto.randomUUID();
     const id = publicationId;
     publicationButton.disabled = true;
-    publicationStatus.textContent = 'Проверяем карточку и доступ к GitHub…';
+    liveButton.disabled = true;
+    publicationStatus.textContent = live ? 'Отправляем карточку на сайт…' : 'Проверяем карточку и доступ к GitHub…';
     const show = message => {
       if (auth.currentUser === user && publicationId === id) publicationStatus.textContent = message;
     };
@@ -121,14 +125,35 @@ try {
       const response = await fetch(workerUrl + '/publish', {
         method: 'POST', credentials: 'omit',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, data, confirmed: true })
+        body: JSON.stringify({ id, data, confirmed: true, mode: live ? 'live' : 'preview' })
       });
       const result = await response.json();
-      show(response.ok && result.state === 'dry-run'
-        ? 'Проверка пройдена. Карточка подготовлена, сайт не изменился.'
-        : 'Проверка не прошла (' + (result.code || response.status) + ').');
+      if (live && response.ok && ['submitted', 'unchanged'].includes(result.state) && result.anchor === 'delo-' + id) {
+        show('GitHub принял карточку. Ждём обновления сайта…');
+        const page = new URL('../praktika/', location.href);
+        for (let attempt = 0; attempt < 12; attempt++) {
+          if (auth.currentUser !== user || publicationId !== id) return;
+          page.searchParams.set('studio-check', id + '-' + attempt);
+          try {
+            const published = await fetch(page, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+            if (published.ok && (await published.text()).includes('id="' + result.anchor + '"')) {
+              show('Опубликовано. Карточка появилась в разделе «Из практики».');
+              return;
+            }
+          } catch { /* Continue checking while Pages deploys. */ }
+          if (attempt < 11) await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+        show('GitHub принял карточку, но сайт ещё обновляется. Повторная проверка не создаст копию.');
+      } else if (response.ok && result.state === 'dry-run') {
+        show(live ? 'Рабочая публикация пока выключена. Сайт не изменился.'
+          : 'Проверка пройдена. Карточка подготовлена, сайт не изменился.');
+      } else if (result.code === 'live-publication-not-enabled') {
+        show('Рабочая публикация пока выключена в Worker.');
+      } else {
+        show('Запрос не выполнен (' + (result.code || response.status) + ').');
+      }
     } catch { show('Не удалось связаться с Worker. Проверьте его версию и повторите.'); }
-    finally { publicationButton.disabled = false; }
+    finally { publicationButton.disabled = false; liveButton.disabled = false; }
   });
 } catch {
   status.dataset.error = '';

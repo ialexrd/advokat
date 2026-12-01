@@ -25,14 +25,17 @@
   <section class="studio-editor" id="google-editor" hidden>
     <form class="studio-panel" id="preview-form" autocomplete="off">
       <h2>Новое дело</h2>
-      <p class="studio-panel-hint">Для проверки используйте вымышленные данные.</p>
+      <p class="studio-panel-hint">Публикуйте только согласованный текст для сайта. Вымышленные данные используйте для пробной проверки.</p>
       <label>Категория дела<select name="category"><option value="">Выберите категорию</option></select></label>
       <label>Название дела<input name="title" maxlength="180"></label>
       <label>Краткое описание<textarea name="summary" maxlength="800" rows="3"></textarea></label>
       <label>Обстоятельства<textarea name="circumstances" maxlength="12000" rows="5"></textarea></label>
       <label>Результат<textarea name="result" maxlength="12000" rows="5"></textarea></label>
       <label class="studio-consent"><input type="checkbox" id="preview-confirm">Подтверждаю проверку текста на адвокатскую тайну и персональные данные.</label>
-      <button id="preview-publish" class="ui-button ui-button--primary" type="submit">Проверить публикацию</button>
+      <div class="studio-controls">
+        <button id="preview-publish" class="ui-button ui-button--secondary" type="submit">Проверить публикацию</button>
+        <button id="publish-live" class="ui-button ui-button--primary" type="submit">Опубликовать на сайте</button>
+      </div>
       <p id="preview-publish-status" role="status"></p>
     </form>
     <aside class="studio-panel studio-preview-panel" id="content">
@@ -41,4 +44,4 @@
       <div class="grid" id="preview"></div>
     </aside>
   </section>
-</main><script type="module" src="./google-preview.mjs?v=login"></script></body></html>
+</main><script type="module" src="./google-preview.mjs?v=publish"></script></body></html>
