@@ -13,7 +13,7 @@ export async function sendLeadEmail(password, text) {
   let buffer = '';
   let timer;
 
-  async function expect(codes) {
+  async function expect(codes, stage) {
     for (let count = 0; count < 50; count++) {
       while (!buffer.includes('\r\n')) {
         const { value, done } = await reader.read();
@@ -24,28 +24,32 @@ export async function sendLeadEmail(password, text) {
       const line = buffer.slice(0, end);
       buffer = buffer.slice(end + 2);
       const match = /^(\d{3})([ -])/.exec(line);
-      if (!match || !codes.includes(Number(match[1]))) throw Error('SMTP rejected: ' + (match?.[1] ?? 'invalid reply'));
+      if (!match || !codes.includes(Number(match[1]))) {
+        const reason = line.toLowerCase();
+        const category = ['spf', 'dkim', 'dmarc', 'relay', 'blocked', 'rejected', 'sender', 'recipient', 'spam', 'denied', 'policy', 'domain', 'mailbox'].filter(word => reason.includes(word)).join(', ');
+        throw Error('SMTP rejected at ' + stage + ': ' + (match?.[1] ?? 'invalid reply') + (category ? ' (' + category + ')' : ''));
+      }
       if (match[2] === ' ') return;
     }
     throw Error('SMTP response too long');
   }
 
-  async function command(line, ...codes) {
+  async function command(stage, line, ...codes) {
     await writer.write(encoder.encode(line + '\r\n'));
-    await expect(codes);
+    await expect(codes, stage);
   }
 
   async function deliver() {
-    await expect([220]);
-    await command('EHLO advokatvia.ru', 250);
-    await command('AUTH LOGIN', 334);
-    await command(encode(sender), 334);
-    await command(encode(password), 235);
-    await command('MAIL FROM:<' + sender + '>', 250);
-    await command('RCPT TO:<' + recipient + '>', 250, 251);
-    await command('DATA', 354);
+    await expect([220], 'greeting');
+    await command('hello', 'EHLO advokatvia.ru', 250);
+    await command('auth', 'AUTH LOGIN', 334);
+    await command('username', encode(sender), 334);
+    await command('password', encode(password), 235);
+    await command('sender', 'MAIL FROM:<' + sender + '>', 250);
+    await command('recipient', 'RCPT TO:<' + recipient + '>', 250, 251);
+    await command('data', 'DATA', 354);
     const body = encode(text).match(/.{1,76}/g).join('\r\n');
-    await command([
+    await command('message', [
       'From: ' + sender,
       'To: ' + recipient,
       'Date: ' + new Date().toUTCString(),
