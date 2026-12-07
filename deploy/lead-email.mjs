@@ -1,6 +1,6 @@
 import { connect } from 'cloudflare:sockets';
 
-const sender = 'zayavki@advokatvia.ru';
+const sender = 'zayavk@advokatvia.ru';
 const recipient = 'vorlo17@mail.ru';
 const encode = value => btoa(String.fromCharCode(...new TextEncoder().encode(value)));
 
