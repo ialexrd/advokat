@@ -1,0 +1,56 @@
+name: Загрузка сайта Ильи на SpaceWeb
+
+on:
+  push:
+    branches: [gh-pages]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-spaceweb
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - name: Проверить настройки SpaceWeb
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "::error::Добавьте FTP_SERVER, FTP_USERNAME и FTP_PASSWORD в секреты репозитория."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          persist-credentials: false
+      - name: Подготовить файлы сайта
+        run: |
+          set -eu
+          mkdir _spaceweb
+          cp -R index.html 404.html sitemap.xml assets data praktika stati studio uslugi _spaceweb/
+          python3 - <<'PY'
+          from pathlib import Path
+
+          site = Path('_spaceweb')
+          old = b'https://ialexrd.github.io/advokat/'
+          new = b'https://advokatvia.ru/'
+          for path in [*site.rglob('*.html'), site / 'sitemap.xml']:
+              content = path.read_bytes()
+              if old in content:
+                  path.write_bytes(content.replace(old, new))
+          PY
+      - name: Загрузить на SpaceWeb
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./_spaceweb/
+          server-dir: ./
