@@ -1,4 +1,4 @@
-const origins = new Set(['https://advokatvia.ru', 'https://www.advokatvia.ru', 'https://advokatvia.ru.swtest.ru', 'http://advokatvia.ru.swtest.ru']);
+const origins = new Set(['https://advokatvia.ru', 'https://www.advokatvia.ru', 'https://advokatvia.ru.swtest.ru']);
 
 export default {
   async fetch(request, env) {
