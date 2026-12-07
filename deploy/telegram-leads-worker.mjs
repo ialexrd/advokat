@@ -1,3 +1,5 @@
+import { sendLeadEmail } from './lead-email.mjs';
+
 const origins = new Set(['https://ialexrd.github.io', 'https://advokatvia.ru', 'https://www.advokatvia.ru', 'https://advokatvia.ru.swtest.ru']);
 
 export default {
@@ -37,14 +39,26 @@ export default {
 
     const message = ['Новая заявка с сайта ADVokatvia', 'Имя: ' + name, 'Телефон: ' + phone];
     if (question) message.push('Вопрос: ' + question);
-    try {
-      const response = await fetch('https://api.telegram.org/bot' + env.TG_BOT_TOKEN + '/sendMessage', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text: message.join('\n'), link_preview_options: { is_disabled: true } }),
-        signal: AbortSignal.timeout(8000)
-      });
-      return response.ok && (await response.json()).ok === true ? reply(true, 200) : reply(false, 502);
-    } catch { return reply(false, 502); }
+    const text = message.join('\n');
+    const telegram = fetch('https://api.telegram.org/bot' + env.TG_BOT_TOKEN + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text, link_preview_options: { is_disabled: true } }),
+      signal: AbortSignal.timeout(8000)
+    }).then(async response => {
+      if (!response.ok || !(await response.json()).ok) throw Error('Telegram delivery failed');
+    });
+    const email = env.LEAD_SMTP_PASSWORD
+      ? sendLeadEmail(env.LEAD_SMTP_PASSWORD, text)
+      : Promise.reject(Error('SMTP password missing'));
+    const [telegramResult, emailResult] = await Promise.allSettled([telegram, email]);
+    if (emailResult.status === 'rejected') console.warn('Lead email delivery failed:', emailResult.reason.message);
+    if (telegramResult.status === 'rejected') console.warn('Lead Telegram delivery failed.');
+    const ok = telegramResult.status === 'fulfilled' || emailResult.status === 'fulfilled';
+    return Response.json({
+      ok,
+      telegram: telegramResult.status === 'fulfilled',
+      email: emailResult.status === 'fulfilled'
+    }, { status: ok ? 200 : 502, headers });
   }
 };
