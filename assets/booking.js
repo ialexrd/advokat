@@ -22,21 +22,42 @@ for (const bookingForm of document.querySelectorAll('#booking-form, #contact-boo
   const bookingPhone = bookingForm.elements.phone;
   bookingPhone.addEventListener('input', () => bookingPhone.setCustomValidity(''));
 
-  bookingForm.addEventListener('submit', event => {
+  const submit = bookingForm.querySelector('button[type="submit"]');
+  const status = document.createElement('p');
+  status.className = 'booking-note';
+  status.setAttribute('role', 'status');
+  bookingForm.append(status);
+
+  bookingForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!validateBookingPhone(bookingPhone)) return;
+    if (submit.disabled || !validateBookingPhone(bookingPhone)) return;
+    if (location.protocol !== 'https:') {
+      status.textContent = 'Для отправки заявки откройте сайт по защищённому адресу HTTPS.';
+      return;
+    }
     const fields = new FormData(bookingForm);
-    const phone = fields.get('phone').trim();
-
-    const message = [
-      'Здравствуйте! Хочу записаться на консультацию.',
-      'Имя: ' + fields.get('name').trim(),
-      'Телефон: ' + phone
-    ];
-    const question = fields.get('question').trim();
-    if (question) message.push('Вопрос: ' + question);
-
-    window.location.href = 'https://t.me/vary0707?text=' + encodeURIComponent(message.join('\n'));
+    submit.disabled = true;
+    status.textContent = 'Отправляем заявку…';
+    try {
+      const response = await fetch('https://advokatvia-leads.alex-zzzz-99.workers.dev/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: fields.get('name').trim(),
+          phone: fields.get('phone').trim(),
+          question: fields.get('question').trim(),
+          consent: fields.has('consent')
+        }),
+        signal: AbortSignal.timeout(12000)
+      });
+      if (!response.ok || !(await response.json()).ok) throw Error('delivery-failed');
+      bookingForm.reset();
+      status.textContent = 'Заявка отправлена. Илья Андреевич свяжется с вами.';
+    } catch {
+      status.textContent = 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните адвокату.';
+    } finally {
+      submit.disabled = false;
+    }
   });
 }
 
