@@ -1,0 +1,12 @@
+name = "advokatvia-leads"
+main = "telegram-leads-worker.mjs"
+compatibility_date = "2026-12-07"
+workers_dev = true
+
+[[ratelimits]]
+name = "LEAD_RATE_LIMITER"
+namespace_id = "60120701"
+
+[ratelimits.simple]
+limit = 5
+period = 60
