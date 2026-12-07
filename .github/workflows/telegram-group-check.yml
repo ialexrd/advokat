@@ -1,0 +1,51 @@
+name: Проверка группы Telegram
+on:
+  push:
+    branches: [studio/telegram-group-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Найти команду в группе заявок
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+        run: |
+          cat > /tmp/public.pem <<'KEY'
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1qaWar6Gsydi903/Wpgx
+          0AHnCRykCnblO/0nRSu8U6pfxTSAFIx9+nwdf9o5efgLZtv8aPeUOhInfxMGRtOF
+          jU1oeJ00E2gXgbiEwMw0A3bPThYSKmftk/62pYd0AVp8gzE4bmrnl1VkAHwchu8H
+          XX4r7NUmoB7Dy+Ko/xy4yYGG272X6zLA2xexXqOm+SRY3FaDlqv9+HEL6tDxX0Tw
+          oTGUBamqkStIIJ3gtX6BxdGvu4hhmb2qREbncHwNV2/JhWjkDneneroVbBcAUXHa
+          wgUH8PeGnAgirlFkrfGI0DQH+hrTnbOi0J8krNpH8hMBOKzrv3sLN1pK2s5nALC3
+          FQIDAQAB
+          -----END PUBLIC KEY-----
+          KEY
+          python3 - <<'PY'
+          import base64, json, os, subprocess, urllib.request
+
+          token = os.environ.get('TG_BOT_TOKEN')
+          if not token:
+              raise SystemExit('Секрет TG_BOT_TOKEN отсутствует')
+          try:
+              with urllib.request.urlopen(f'https://api.telegram.org/bot{token}/getUpdates', timeout=15) as response:
+                  data = json.load(response)
+          except Exception as error:
+              raise SystemExit(f'Ошибка Telegram API: {getattr(error, "code", type(error).__name__)}')
+          groups = set()
+          for update in data['result']:
+              message = update.get('message', {})
+              chat = message.get('chat', {})
+              if (chat.get('type') in ('group', 'supergroup')
+                  and chat.get('title') == 'Заявки Адвокат'
+                  and message.get('text', '').strip().lower() == '/start@advokatvia_zayavki_bot'):
+                  groups.add(chat['id'])
+          if len(groups) != 1:
+              raise SystemExit(f'Подходящих групп: {len(groups)}')
+          result = subprocess.run(
+              ['openssl', 'pkeyutl', '-encrypt', '-pubin', '-inkey', '/tmp/public.pem', '-pkeyopt', 'rsa_padding_mode:oaep'],
+              input=str(groups.pop()).encode(), capture_output=True, check=True)
+          print('GROUP_ID_ENCRYPTED=' + base64.b64encode(result.stdout).decode())
+          PY
