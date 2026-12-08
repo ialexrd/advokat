@@ -1,4 +1,5 @@
 const booking = document.getElementById('booking');
+const thankYouUrl = new URL('../spasibo/', document.currentScript.src);
 
 for (const trigger of document.querySelectorAll('#booking-open, .about-button')) {
   trigger.addEventListener('click', event => {
@@ -52,7 +53,7 @@ for (const bookingForm of document.querySelectorAll('#booking-form, #contact-boo
       });
       if (!response.ok || !(await response.json()).ok) throw Error('delivery-failed');
       bookingForm.reset();
-      status.textContent = 'Заявка отправлена. Илья Андреевич свяжется с вами.';
+      window.location.assign(thankYouUrl.href);
     } catch {
       status.textContent = 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните адвокату.';
     } finally {
