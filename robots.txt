@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /studio/
+Disallow: /spasibo/
+
+Sitemap: https://advokatvia.ru/sitemap.xml
