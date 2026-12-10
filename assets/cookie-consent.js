@@ -3,6 +3,9 @@
   const counterId = 114960358;
 
   function loadMetrika() {
+    // Keep application details and form entries out of Webvisor recordings.
+    document.querySelectorAll('input, textarea, select').forEach(field => field.classList.add('ym-disable-keys'));
+    document.querySelectorAll('#quiz, #booking, #contact-booking-form').forEach(section => section.classList.add('ym-hide-content'));
     if (window.ym || document.querySelector('script[data-metrika]')) return;
     window.ym = window.ym || function () {
       (window.ym.a = window.ym.a || []).push(arguments);
@@ -31,11 +34,12 @@
   document.head.append(css);
 
   const policyUrl = new URL('../politics/', document.currentScript.src).href;
+  const consentUrl = new URL('../soglasie-na-analitiku/', document.currentScript.src).href;
   const banner = document.createElement('section');
   banner.className = 'cookie-consent';
   banner.setAttribute('aria-label', 'Настройки cookie');
   banner.hidden = true;
-  banner.innerHTML = `<div class="cookie-consent__body"><strong>Файлы cookie и аналитика</strong><p>Сайт использует Яндекс Метрику для анализа посещений. Вы можете разрешить её работу или отказаться. Подробнее — в <a href="${policyUrl}">политике конфиденциальности</a>.</p></div><div class="cookie-consent__actions"><button type="button" data-cookie-choice="accepted">Разрешить аналитику</button><button type="button" data-cookie-choice="rejected">Не разрешать</button></div>`;
+  banner.innerHTML = `<div class="cookie-consent__body"><strong>Файлы cookie и аналитика</strong><p>Сайт использует Яндекс Метрику для анализа посещений. Вы можете разрешить её работу или отказаться. Подробнее — в <a href="${policyUrl}">политике конфиденциальности</a> и <a href="${consentUrl}">согласии на веб-аналитику</a>.</p></div><div class="cookie-consent__actions"><button type="button" data-cookie-choice="accepted">Разрешить аналитику</button><button type="button" data-cookie-choice="rejected">Не разрешать</button></div>`;
   document.body.append(banner);
 
   const footer = document.querySelector('.footer-meta');
@@ -48,6 +52,10 @@
       banner.hidden = false;
       banner.querySelector('button').focus();
     });
+    const consentLink = document.createElement('a');
+    consentLink.href = consentUrl;
+    consentLink.textContent = 'Согласие на веб-аналитику';
+    footer.prepend(consentLink);
     footer.prepend(settings);
   }
 

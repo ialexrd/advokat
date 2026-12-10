@@ -34,7 +34,7 @@ jobs:
         run: |
           set -eu
           mkdir _spaceweb
-          cp -R index.html 404.html favicon.png robots.txt sitemap.xml assets data praktika spasibo stati studio uslugi politics _spaceweb/
+          cp -R index.html 404.html favicon.png robots.txt sitemap.xml assets data praktika spasibo stati studio uslugi politics soglasie-na-analitiku _spaceweb/
           python3 - <<'PY'
           from pathlib import Path
 
