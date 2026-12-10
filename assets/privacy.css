@@ -1,0 +1,9 @@
+.privacy-main { width: min(100% - 32px, 960px); margin: clamp(36px, 6vw, 90px) auto 100px; padding: clamp(24px, 5vw, 64px); border: 1px solid #d5e2f1; border-radius: 28px; background: #fff; color: #132d4d; box-shadow: 0 16px 50px rgba(13, 51, 91, .08); }
+.privacy-main h1 { margin: 0 0 14px; font-size: clamp(30px, 4vw, 48px); line-height: 1.15; }
+.privacy-main h2 { margin: 32px 0 12px; font-size: clamp(21px, 2.5vw, 27px); line-height: 1.25; }
+.privacy-main p, .privacy-main li { font-size: 17px; line-height: 1.65; }
+.privacy-main p { margin: 0 0 14px; }
+.privacy-main ul { padding-left: 24px; }
+.privacy-main a { color: #0757a8; text-decoration: underline; }
+.privacy-main .privacy-updated { color: #526982; font-size: 15px; margin-bottom: 30px; }
+@media (max-width: 600px) { .privacy-main { width: min(100% - 24px, 960px); margin: 24px auto 64px; padding: 22px 18px; border-radius: 20px; } .privacy-main p, .privacy-main li { font-size: 16px; } }
