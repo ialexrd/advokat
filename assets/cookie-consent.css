@@ -4,7 +4,7 @@
   z-index: 9999;
   right: 12px;
   bottom: max(12px, env(safe-area-inset-bottom));
-  width: min(calc(100% - 24px), 560px);
+  width: min(calc(100% - 24px), 680px);
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
   margin: 0;
