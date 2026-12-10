@@ -30,7 +30,7 @@
 
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('cookie-consent.css?v=2', document.currentScript.src).href;
+  css.href = new URL('cookie-consent.css?v=3', document.currentScript.src).href;
   document.head.append(css);
 
   const policyUrl = new URL('../politics/', document.currentScript.src).href;
