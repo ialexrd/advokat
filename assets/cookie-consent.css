@@ -45,3 +45,12 @@
   .cookie-consent__actions { width: 100%; gap: 6px; margin-top: 11px; }
   .cookie-consent__actions button { min-height: 38px; padding: 6px; font-size: 12px; }
 }
+
+@media (width > 600px) {
+  .cookie-consent { width: min(calc(100% - 24px), 500px); }
+  .cookie-consent__intro { display: block; }
+  .cookie-consent__icon { display: none; }
+  .cookie-consent__analytics { display: block; }
+  .cookie-consent__actions { width: max-content; max-width: 100%; margin: 14px 0 0; }
+  .cookie-consent__actions button { padding-inline: 16px; }
+}
