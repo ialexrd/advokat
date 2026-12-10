@@ -8,6 +8,7 @@ const config = {
 };
 const login = document.getElementById('google-login');
 const logout = document.getElementById('google-logout');
+const retry = document.getElementById('google-retry');
 const diagnostics = document.getElementById('studio-diagnostics');
 const workerCheck = document.getElementById('google-worker-check');
 const workerStatus = document.getElementById('google-worker-status');
@@ -55,14 +56,105 @@ try {
   const provider = new sdk.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   let casesRequest = 0;
+  let session;
+  let signingOut = false;
+  let signedOutMessage = '';
+  const isCurrent = check => Boolean(check && session === check && auth.currentUser === check.user);
+  const isGranted = check => isCurrent(check) && check.granted;
 
-  async function sendCaseRequest(user, path, input) {
-    const token = await user.getIdToken();
-    if (auth.currentUser !== user) throw Error('session-changed');
+  function setStatus(message, error = false) {
+    status.textContent = message;
+    status.toggleAttribute('data-error', error);
+  }
+
+  function closeEditor() {
+    session?.controller.abort();
+    session = undefined;
+    editor.hidden = publishedCases.hidden = diagnostics.hidden = retry.hidden = true;
+    diagnostics.open = false;
+    workerCheck.disabled = refreshCases.disabled = publicationButton.disabled = liveButton.disabled = false;
+    casesRequest++;
+    casesList.replaceChildren();
+    casesStatus.textContent = workerStatus.textContent = publicationStatus.textContent = '';
+    publicationId = undefined;
+    form.reset();
+    preview.replaceChildren();
+  }
+
+  async function endSession(message = '') {
+    if (signingOut) return;
+    signingOut = true;
+    signedOutMessage = message;
+    closeEditor();
+    login.hidden = true;
+    logout.disabled = true;
+    setStatus(message || 'Завершаем сеанс…', Boolean(message));
+    try {
+      await sdk.signOut(auth);
+    } catch {
+      setStatus((message ? message + ' ' : '') + 'Не удалось завершить сеанс. Нажмите «Выйти» ещё раз.', true);
+    } finally {
+      signingOut = false;
+      logout.disabled = false;
+      logout.hidden = !auth.currentUser;
+      login.hidden = Boolean(auth.currentUser);
+    }
+  }
+
+  async function verify(check) {
+    const token = await check.user.getIdToken();
+    if (!isCurrent(check)) return;
+    return fetch(workerUrl + '/verify', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: AbortSignal.any([check.controller.signal, AbortSignal.timeout(10000)])
+    });
+  }
+
+  function rejectionMessage(response) {
+    if (response.status === 403) return 'Доступ запрещён';
+    if (response.status === 401) return 'Сеанс недействителен. Войдите через Google ещё раз.';
+    return '';
+  }
+
+  async function openSession(user) {
+    closeEditor();
+    const check = { user, controller: new AbortController(), granted: false };
+    session = check;
+    setStatus('Проверяем права доступа…');
+    try {
+      const response = await verify(check);
+      if (!isCurrent(check)) return;
+      const denial = rejectionMessage(response);
+      if (denial) {
+        await endSession(denial);
+        return;
+      }
+      if (response.status !== 200 || (await response.json())?.ok !== true) throw Error('verification-failed');
+      if (!isCurrent(check)) return;
+      check.granted = true;
+      render();
+      setStatus('Вход подтверждён: ' + user.email);
+      editor.hidden = publishedCases.hidden = diagnostics.hidden = false;
+      void loadCases(check);
+    } catch {
+      if (!isCurrent(check)) return;
+      setStatus('Не удалось проверить права доступа. Проверьте подключение и повторите попытку.', true);
+      retry.hidden = false;
+    }
+  }
+
+  async function sendCaseRequest(check, path, input) {
+    if (!isGranted(check)) throw Error('session-changed');
+    const token = await check.user.getIdToken();
+    if (!isGranted(check)) throw Error('session-changed');
     const headers = { Authorization: 'Bearer ' + token };
     if (input) headers['Content-Type'] = 'application/json';
     const response = await fetch(workerUrl + path, {
       method: 'POST', credentials: 'omit', headers,
+      signal: check.controller.signal,
       body: input ? JSON.stringify(input) : undefined
     });
     if (response.status === 404) throw Error('worker-update');
@@ -77,14 +169,15 @@ try {
     return 'Не удалось выполнить запрос. Попробуйте ещё раз.';
   }
 
-  async function loadCases(user) {
+  async function loadCases(check) {
+    if (!isGranted(check)) return;
     const version = ++casesRequest;
     refreshCases.disabled = true;
     casesList.replaceChildren();
     casesStatus.textContent = 'Загружаем дела…';
     try {
-      const { cases } = await sendCaseRequest(user, '/cases');
-      if (auth.currentUser !== user || version !== casesRequest) return;
+      const { cases } = await sendCaseRequest(check, '/cases');
+      if (!isGranted(check) || version !== casesRequest) return;
       for (const entry of cases) {
         const row = document.createElement('li');
         const details = document.createElement('div');
@@ -98,28 +191,28 @@ try {
         button.className = 'ui-button ui-button--secondary';
         button.textContent = 'Снять с публикации';
         button.setAttribute('aria-label', 'Снять с публикации «' + entry.title + '»');
-        button.addEventListener('click', () => withdraw(user, entry, row));
+        button.addEventListener('click', () => withdraw(check, entry, row));
         row.append(details, button);
         casesList.append(row);
       }
       casesStatus.textContent = cases.length ? '' : 'Через кабинет пока не опубликовано ни одного дела.';
     } catch (error) {
-      if (auth.currentUser === user && version === casesRequest) casesStatus.textContent = caseError(error);
+      if (isGranted(check) && version === casesRequest) casesStatus.textContent = caseError(error);
     } finally {
-      if (version === casesRequest) refreshCases.disabled = false;
+      if (isGranted(check) && version === casesRequest) refreshCases.disabled = false;
     }
   }
 
-  async function withdraw(user, entry, row) {
-    if (refreshCases.disabled || !confirm('Снять с публикации дело «' + entry.title + '»?')) return;
+  async function withdraw(check, entry, row) {
+    if (!isGranted(check) || refreshCases.disabled || !confirm('Снять с публикации дело «' + entry.title + '»?')) return;
     const version = casesRequest;
-    const current = () => auth.currentUser === user && version === casesRequest;
+    const current = () => isGranted(check) && version === casesRequest;
     const buttons = casesList.querySelectorAll('button');
     for (const button of buttons) button.disabled = true;
     refreshCases.disabled = true;
     casesStatus.textContent = 'Снимаем дело с публикации…';
     try {
-      const result = await sendCaseRequest(user, '/withdraw', { id: entry.id, confirmed: true });
+      const result = await sendCaseRequest(check, '/withdraw', { id: entry.id, confirmed: true });
       if (!current()) return;
       if (!['submitted', 'unchanged'].includes(result.state) || result.anchor !== 'delo-' + entry.id) throw Error('unexpected-response');
       row.remove();
@@ -147,32 +240,24 @@ try {
     }
   }
 
-  refreshCases.addEventListener('click', () => {
-    if (auth.currentUser) void loadCases(auth.currentUser);
+  refreshCases.addEventListener('click', () => void loadCases(session));
+  retry.addEventListener('click', () => {
+    if (isCurrent(session) && !retry.hidden) void openSession(session.user);
   });
   sdk.onAuthStateChanged(auth, user => {
-    const active = Boolean(user?.emailVerified && user.providerData.some(item => item.providerId === 'google.com'));
-    editor.hidden = !active;
-    status.removeAttribute('data-error');
+    if (user !== auth.currentUser) return;
+    closeEditor();
     login.hidden = Boolean(user);
     logout.hidden = !user;
-    diagnostics.hidden = !active;
-    if (!active) diagnostics.open = false;
-    workerStatus.textContent = '';
-    status.textContent = active ? 'Вход подтверждён: ' + user.email :
-      user ? 'Требуется подтверждённый Google-аккаунт.' : 'Войдите под тестовым Google-аккаунтом.';
-    publishedCases.hidden = !active;
-    if (active) {
-      render();
-      void loadCases(user);
-    } else {
-      casesRequest++;
-      casesList.replaceChildren();
-      casesStatus.textContent = '';
-      form.reset();
-      preview.replaceChildren();
-      publicationId = undefined;
-      publicationStatus.textContent = '';
+    if (!user) {
+      setStatus(signedOutMessage || 'Войдите через Google, чтобы открыть кабинет.', Boolean(signedOutMessage));
+      signedOutMessage = '';
+    } else if (!signingOut) {
+      if (!user.emailVerified || !user.providerData.some(item => item.providerId === 'google.com')) {
+        void endSession('Требуется подтверждённый Google-аккаунт.');
+      } else {
+        void openSession(user);
+      }
     }
   });
   login.disabled = false;
@@ -180,6 +265,7 @@ try {
     login.disabled = true;
     try { await sdk.signInWithPopup(auth, provider); }
     catch (error) {
+      if (auth.currentUser || signingOut) return;
       status.dataset.error = '';
       status.textContent = ({
         'auth/unauthorized-domain': 'Вход с этого домена пока запрещён. В Firebase → Authentication → Settings → Authorized domains добавьте ' + location.hostname + ' и повторите вход.',
@@ -190,33 +276,34 @@ try {
       })[error.code] ?? 'Не удалось войти. ' + (error.code ?? 'Попробуйте ещё раз.');
     } finally { login.disabled = false; }
   });
-  logout.addEventListener('click', async () => {
-    try { await sdk.signOut(auth); }
-    catch { status.textContent = 'Не удалось выйти. Закройте вкладку и откройте её заново.'; }
-  });
+  logout.addEventListener('click', () => void endSession());
   workerCheck.addEventListener('click', async () => {
+    const check = session;
+    if (!isGranted(check)) return;
     workerCheck.disabled = true;
     workerStatus.textContent = 'Проверяем доступ…';
-    const user = auth.currentUser;
-    let message;
     try {
-      const token = await user.getIdToken();
-      const response = await fetch(workerUrl + '/verify', {
-        method: 'POST', headers: { Authorization: 'Bearer ' + token }, credentials: 'omit'
-      });
-      message = response.ok && (await response.json()).ok === true
-        ? 'Worker подтвердил доступ.' : 'Worker не подтвердил доступ (' + response.status + ').';
-    } catch { message = 'Проверка недоступна. Убедитесь, что новый код Worker развёрнут.'; }
-    finally {
-      if (auth.currentUser === user) workerStatus.textContent = message;
-      workerCheck.disabled = false;
+      const response = await verify(check);
+      if (!isGranted(check)) return;
+      const denial = rejectionMessage(response);
+      if (denial) {
+        await endSession(denial);
+        return;
+      }
+      const verified = response.status === 200 && (await response.json())?.ok === true;
+      if (isGranted(check)) workerStatus.textContent = verified
+        ? 'Worker подтвердил доступ.' : 'Worker не подтвердил доступ.';
+    } catch {
+      if (isGranted(check)) workerStatus.textContent = 'Не удалось проверить доступ. Попробуйте ещё раз.';
+    } finally {
+      if (isGranted(check)) workerCheck.disabled = false;
     }
   });
   form.addEventListener('submit', async event => {
     if (publicationButton.disabled) return;
     const live = event.submitter === liveButton;
-    const user = auth.currentUser;
-    if (!user || !confirmation.checked) {
+    const check = session;
+    if (!isGranted(check) || !confirmation.checked) {
       publicationStatus.textContent = 'Сначала войдите и подтвердите проверку текста.';
       return;
     }
@@ -230,23 +317,24 @@ try {
     liveButton.disabled = true;
     publicationStatus.textContent = live ? 'Отправляем карточку на сайт…' : 'Проверяем карточку и доступ к GitHub…';
     const show = message => {
-      if (auth.currentUser === user && publicationId === id) publicationStatus.textContent = message;
+      if (isGranted(check) && publicationId === id) publicationStatus.textContent = message;
     };
     try {
-      const token = await user.getIdToken();
-      if (auth.currentUser !== user || publicationId !== id) return;
+      const token = await check.user.getIdToken();
+      if (!isGranted(check) || publicationId !== id) return;
       const response = await fetch(workerUrl + '/publish', {
-        method: 'POST', credentials: 'omit',
+        method: 'POST', credentials: 'omit', signal: check.controller.signal,
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, data, confirmed: true, mode: live ? 'live' : 'preview' })
       });
       const result = await response.json();
+      if (!isGranted(check) || publicationId !== id) return;
       if (live && response.ok && ['submitted', 'unchanged'].includes(result.state) && result.anchor === 'delo-' + id) {
         show('GitHub принял карточку. Ждём обновления сайта…');
-        if (auth.currentUser === user && !refreshCases.disabled) void loadCases(user);
+        if (isGranted(check) && publicationId === id && !refreshCases.disabled) void loadCases(check);
         const page = new URL('../praktika/', location.href);
         for (let attempt = 0; attempt < 12; attempt++) {
-          if (auth.currentUser !== user || publicationId !== id) return;
+          if (!isGranted(check) || publicationId !== id) return;
           page.searchParams.set('studio-check', id + '-' + attempt);
           try {
             const published = await fetch(page, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
@@ -267,7 +355,9 @@ try {
         show('Запрос не выполнен (' + (result.code || response.status) + ').');
       }
     } catch { show('Не удалось связаться с Worker. Проверьте его версию и повторите.'); }
-    finally { publicationButton.disabled = false; liveButton.disabled = false; }
+    finally {
+      if (isGranted(check)) publicationButton.disabled = liveButton.disabled = false;
+    }
   });
 } catch {
   status.dataset.error = '';
