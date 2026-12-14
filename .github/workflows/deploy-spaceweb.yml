@@ -34,7 +34,7 @@ jobs:
         run: |
           set -eu
           mkdir _spaceweb
-          cp -R ceny index.html 404.html favicon.png robots.txt sitemap.xml assets data praktika spasibo stati studio uslugi politics soglasie-na-analitiku _spaceweb/
+          cp -R ob-advokate ceny index.html 404.html favicon.png robots.txt sitemap.xml assets data praktika spasibo stati studio uslugi politics soglasie-na-analitiku _spaceweb/
           python3 - <<'PY'
           from pathlib import Path
 
@@ -68,7 +68,10 @@ jobs:
                   link = '<a href="/ceny/" class="ui-button ui-button--tertiary ui-button--compact"' + active + '>Цены</a>'
                   if active:
                       link = link.replace('class="ui-button ', 'class="nav-section-current ui-button ')
-                  html = re.sub(r'<a [^>]*>Об.адвокате</a>', lambda m: link + m.group(), html, count=1)
+                  about = '<a href="/ob-advokate/" class="ui-button ui-button--tertiary ui-button--compact">Об адвокате</a>'
+                  if path == site / 'ob-advokate/index.html':
+                      about = about.replace('class="ui-button ', 'aria-current="page" class="nav-section-current ui-button ')
+                  html = re.sub(r'<a [^>]*>Об.адвокате</a>', lambda m: link + about, html, count=1)
                   content = html.encode('utf-8').replace(b'booking.js?v=lead-success-1', b'booking.js?v=prices-1').replace(b'header.css?v=slim-header', b'header.css?v=nav-ceny')
               path.write_bytes(content.replace(old, new))
           PY
