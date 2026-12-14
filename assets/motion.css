@@ -45,10 +45,7 @@ dialog.booking[open] { animation: bento-dialog var(--motion-standard) var(--ease
   :is(.faq,.article-prose) details[open] > :not(summary) { animation: none; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-standard); }
-}
+
 
 @keyframes bento-photo {
   from { opacity: .88; transform: translateY(6px); }

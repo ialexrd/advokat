@@ -39,10 +39,28 @@ jobs:
           from pathlib import Path
 
           site = Path('_spaceweb')
+          import ftplib, os
+          # Preserve any existing host configuration outside the managed rules.
+          marker = b'# END advokatvia redirects'
+          previous = bytearray()
+          with ftplib.FTP(os.environ['FTP_SERVER'], timeout=20) as ftp:
+              ftp.login(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'])
+              ftp.cwd('public_html')
+              try:
+                  ftp.retrbinary('RETR .htaccess', previous.extend)
+              except ftplib.error_perm as error:
+                  if not str(error).startswith('550') or 'no such file' not in str(error).lower():
+                      raise
+          if previous.startswith(b'# BEGIN advokatvia redirects\n'):
+              if marker not in previous:
+                  raise ValueError('Incomplete redirect block')
+              previous = previous.split(marker, 1)[1].lstrip(b'\r\n')
+          rules = Path('.htaccess').read_bytes()
+          (site / '.htaccess').write_bytes(b'# BEGIN advokatvia redirects\n' + rules + marker + b'\n' + previous)
           old = b'https://ialexrd.github.io/advokat/'
           new = b'https://advokatvia.ru/'
           for path in [*site.rglob('*.html'), site / 'sitemap.xml']:
-              content = path.read_bytes()
+              content = path.read_bytes().replace(b'booking.js?v=telegram-worker', b'booking.js?v=lead-success-1')
               if old in content:
                   path.write_bytes(content.replace(old, new))
           PY

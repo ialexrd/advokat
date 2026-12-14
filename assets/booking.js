@@ -51,8 +51,21 @@ for (const bookingForm of document.querySelectorAll('#booking-form, #contact-boo
         }),
         signal: AbortSignal.timeout(12000)
       });
-      if (!response.ok || !(await response.json()).ok) throw Error('delivery-failed');
+      if (!response.ok || (await response.json()).ok !== true) throw Error('delivery-failed');
       bookingForm.reset();
+      // Analytics must never prevent the confirmation page from opening.
+      try {
+        if (typeof window.ym === 'function' && document.querySelector('script[data-metrika="114960358"]') &&
+            localStorage.getItem('advokatvia_analytics_consent') === 'accepted') {
+          await new Promise(resolve => {
+            const timer = setTimeout(resolve, 750);
+            window.ym(114960358, 'reachGoal', 'lead_success', {}, () => {
+              clearTimeout(timer);
+              resolve();
+            });
+          });
+        }
+      } catch { /* Storage or analytics blocked. */ }
       window.location.assign(thankYouUrl.href);
     } catch {
       status.textContent = 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните адвокату.';
