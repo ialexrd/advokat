@@ -50,8 +50,8 @@ form.addEventListener('submit', event => event.preventDefault());
 
 try {
   const [{ initializeApp }, sdk] = await Promise.all([
-    import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
-    import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js')
+    import('./firebase-app.js'),
+    import('./firebase-auth.js')
   ]);
   const auth = sdk.getAuth(initializeApp(config));
   await sdk.setPersistence(auth, sdk.inMemoryPersistence);
@@ -155,7 +155,7 @@ try {
       void loadCases(check);
     } catch {
       if (!isCurrent(check)) return;
-      setStatus('Не удалось проверить права доступа. Проверьте подключение и повторите попытку.', true);
+      setStatus('Вход в Firebase выполнен. Сервер Studio не подтвердил доступ. Смените сеть и повторите проверку.', true);
       retry.hidden = false;
     }
   }
@@ -421,5 +421,5 @@ try {
   });
 } catch {
   status.dataset.error = '';
-  status.textContent = 'Firebase не загрузился. Проверьте подключение и обновите страницу.';
+  status.textContent = 'Не удалось запустить вход. Откройте страницу в Safari или Chrome и обновите её.';
 }
