@@ -69,7 +69,7 @@ jobs:
                   if active:
                       link = link.replace('class="ui-button ', 'class="nav-section-current ui-button ')
                   html = re.sub(r'<a [^>]*>Об.адвокате</a>', lambda m: link + m.group(), html, count=1)
-                  content = html.encode('utf-8').replace(b'booking.js?v=lead-success-1', b'booking.js?v=prices-1')
+                  content = html.encode('utf-8').replace(b'booking.js?v=lead-success-1', b'booking.js?v=prices-1').replace(b'header.css?v=slim-header', b'header.css?v=nav-ceny')
               path.write_bytes(content.replace(old, new))
           PY
       - name: Загрузить на SpaceWeb

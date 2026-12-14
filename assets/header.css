@@ -107,7 +107,7 @@
   .site-header .header-contact { flex-wrap: wrap; }
 }
 
-@media (min-width: 741px) and (max-width: 1240px) {
+@media (min-width: 741px) and (max-width: 1290px) {
   .site-header { flex-wrap: wrap; }
   .site-header nav { position: relative; order: 3; width: 100%; justify-content: center; }
   .site-header .services-menu { position: static; }
