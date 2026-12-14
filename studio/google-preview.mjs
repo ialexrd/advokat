@@ -7,7 +7,6 @@ const config = {
   appId: '1:1031737085091:web:f4dbb64bf92a5244aa8316'
 };
 const emailLogin = document.getElementById('email-login');
-const verifyEmail = document.getElementById('verify-email');
 const setupPassword = document.getElementById('setup-password');
 const login = document.getElementById('google-login');
 const logout = document.getElementById('google-logout');
@@ -71,7 +70,6 @@ try {
   }
 
   function closeEditor() {
-    verifyEmail.hidden = true;
     setupPassword.hidden = true;
     emailLogin.reset();
     session?.controller.abort();
@@ -260,16 +258,7 @@ try {
       setStatus(signedOutMessage || 'Доступ только для приглашённых пользователей.', Boolean(signedOutMessage));
       signedOutMessage = '';
     } else if (!signingOut) {
-      if (!user.emailVerified && user.email && user.providerData.some(p => p.providerId === 'password')) {
-        verifyEmail.hidden = false;
-        setStatus('Подтвердите почту для доступа к кабинету.');
-        return;
-      }
-      if (!user.emailVerified || !user.providerData.some(item => ['google.com', 'password'].includes(item.providerId))) {
-        void endSession('Требуется аккаунт с подтверждённой почтой.');
-      } else {
-        void openSession(user);
-      }
+      void openSession(user);
     }
   });
   const syncLogin = () => { emailLogin.hidden = login.hidden || login.disabled || Boolean(auth.currentUser); };
@@ -291,19 +280,6 @@ try {
       fields.password.value = '';
       login.disabled = false;
     }
-  });
-  verifyEmail.addEventListener('click', async () => {
-    const user = auth.currentUser;
-    if (!user || user.emailVerified || signingOut || verifyEmail.disabled) return;
-    verifyEmail.disabled = true;
-    try {
-      auth.languageCode = 'ru';
-      await sdk.sendEmailVerification(user);
-      if (auth.currentUser === user && !signingOut)
-        await endSession('Откройте ссылку из письма и войдите повторно.');
-    } catch {
-      if (auth.currentUser === user && !signingOut) setStatus('Не удалось отправить письмо. Повторите позже.', true);
-    } finally { verifyEmail.disabled = false; }
   });
   setupPassword.addEventListener('click', async () => {
     const check = session;
