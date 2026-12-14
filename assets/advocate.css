@@ -5,15 +5,8 @@
 .av article h3{margin:0}
 .av .pc-copy{align-self:center}
 .av #request .pc-copy{align-self:start}
-.av .av-bio{gap:40px;align-items:stretch}
-.av .av-bio img{width:100%;height:100%;min-height:440px;max-height:540px;object-fit:cover;object-position:50% 43%;border-radius:16px}
-.av .av-bio>div{align-self:start}
-.av .av-bio #booking-open{margin-top:6px}
-.av .av-bio h2{font-size:25px;line-height:1.28;text-wrap:pretty;letter-spacing:-.015em}
-.av .av-bio p{margin:16px 0;font-size:18px}
-.av .av-years{gap:12px;margin-top:24px;grid-template-columns:repeat(2,1fr)}
-.av-years>div,.av-practice,.av .av-status article,.av .av-trials article:first-child,.av .av-sport article{background:#eaf1f8;padding:22px;border-radius:24px}
-.av-years>div{font-size:26px;font-weight:600;line-height:1.3}
+.av-practice,.av .av-status article,.av .av-trials article:first-child,.av .av-sport article{background:#eaf1f8;padding:22px;border-radius:24px}
+
 .av .av-edu{margin-top:16px}
 .av .av-edu article,.av .av-radio article{flex-direction:row;gap:16px}
 .av :is(.av-edu,.av-radio) h3{font-size:20px;margin:8px 0;text-wrap:pretty}
@@ -44,6 +37,18 @@
 .av .av-sport article p{font-size:14px}
 .av-sport .pc-icon{background:white}
 .av details a{text-decoration:underline}
-@media(max-width:1150px){.av .av-sport{grid-template-columns:1fr}.av .av-steps{grid-template-columns:repeat(2,1fr)}.av .av-radio article{flex-direction:column}.av-radio img{width:100%;aspect-ratio:16/9}.av .av-bio{gap:20px}.av .av-bio img{max-height:none}.av .av-bio p{font-size:16px}.av-years>div{padding:15px}.av .av-cards h3{font-size:20px;overflow-wrap:anywhere}}
-@media(max-width:940px){.av .av-status,.av .av-bio{grid-template-columns:100%}.av .av-bio img{min-height:0;height:auto;aspect-ratio:1.5}.av .av-cards{grid-template-columns:repeat(2,1fr)}.av .av-cards article:last-child:nth-child(odd){grid-column:1/-1}.av .pc-head{align-items:start}.av .pc-head p{width:100%}}
-@media(max-width:680px){.av .av-cards{grid-template-columns:100%}.av .av-practice{align-items:start;flex-direction:column}.av>section:not(#request){padding:18px}.av .av-bio h2{font-size:22px}.av .av-edu article,.av .av-status article{padding:16px}.av .av-edu article{flex-direction:column;gap:4px}.av .av-edu h3{overflow-wrap:anywhere}.av .av-years>div{padding:12px;border-radius:16px}.av .av-years small{font-size:12px}.av .pc-head{display:flex;flex-direction:column}.av #booking-open{font-size:15px;width:100%;padding-inline:10px}.av .av-status dl{padding:4px 16px}.av .av-status dd{font-size:16px}.av .av-bio img{aspect-ratio:1.2}.av .av-status strong{font-size:38px}}
+@media(max-width:1150px){.av .av-sport{grid-template-columns:1fr}.av .av-steps{grid-template-columns:repeat(2,1fr)}.av .av-radio article{flex-direction:column}.av-radio img{width:100%;aspect-ratio:16/9}.av .av-cards h3{font-size:20px;overflow-wrap:anywhere}}
+@media(max-width:940px){ .av .av-status{grid-template-columns:100%}.av .av-cards{grid-template-columns:repeat(2,1fr)}.av .av-cards article:last-child:nth-child(odd){grid-column:1/-1}.av .pc-head{align-items:start}.av .pc-head p{width:100%}}
+@media(max-width:680px){.av .av-cards{grid-template-columns:100%}.av .av-practice{align-items:start;flex-direction:column}.av>section:not(#request){padding:18px}.av .av-edu article,.av .av-status article{padding:16px}.av .av-edu article{flex-direction:column;gap:4px}.av .av-edu h3{overflow-wrap:anywhere}.av .pc-head{display:flex;flex-direction:column}.av #booking-open{font-size:15px;width:100%;padding-inline:10px}.av .av-status dl{padding:4px 16px}.av .av-status dd{font-size:16px}.av .av-status strong{font-size:38px}}
+.av .av-intro h1{font-size:clamp(38px,4vw,56px);line-height:1.13;color:white}
+.av .av-lead img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 9%;border-radius:16px;position:absolute;inset:0}
+.av .av-lead{position:relative;grid-template-columns:1.04fr 1fr}
+.av-portrait{position:relative}
+.av .av-lead .pc-copy{padding:42px 32px 26px}
+.av .av-lead .av-role{font-size:21px;line-height:1.45;margin:18px 0}
+.av .av-intro .pc-three>div{display:flex;align-items:center;padding:24px 28px}
+.av .av-intro b{display:block;font-size:23px;line-height:1.3;margin:4px 0;letter-spacing:-.03em}
+.av .av-intro small{font-size:14px;margin:0}
+@media(max-width:1180px){.av .av-intro .pc-three>div{padding:16px;gap:10px}.av .av-intro b{font-size:20px}.av .av-lead .pc-copy{padding:20px 10px}.av .av-lead img{object-position:55% 10%}}
+@media(max-width:940px){.av .av-lead{grid-template-columns:100%}.av .av-lead img{position:static;grid-column:auto;grid-row:auto;height:auto;aspect-ratio:1.5;object-position:50% 6%}.av .av-intro .pc-three{grid-template-columns:100%}.av .av-lead p{max-width:none}}
+@media(max-width:680px){.av .av-intro h1{font-size:clamp(27px,8.5vw,42px)}.av .av-lead .av-role{font-size:18px}.av .av-lead .pc-copy{padding:10px 0}.av .av-lead img{aspect-ratio:1.12}.av .av-intro .pc-three>div{padding:14px}.av .av-intro .pc-btn{width:100%}}
