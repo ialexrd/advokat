@@ -96,3 +96,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 1
 .studio-diagnostics summary { cursor: pointer; }
 .studio-diagnostics[open] .ui-button { margin-top: var(--space-3); }
 .studio-diagnostics [role="status"]:empty { display: none; }
+
+#email-login:not([hidden]), #email-login label { display: grid; gap: var(--space-3); min-width: 0; }
+#email-login label { gap: var(--space-1); }
+#email-login input { width: 100%; }

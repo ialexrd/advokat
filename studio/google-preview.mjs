@@ -6,6 +6,8 @@ const config = {
   projectId: 'advokatvia',
   appId: '1:1031737085091:web:f4dbb64bf92a5244aa8316'
 };
+const emailLogin = document.getElementById('email-login');
+const setupPassword = document.getElementById('setup-password');
 const login = document.getElementById('google-login');
 const logout = document.getElementById('google-logout');
 const retry = document.getElementById('google-retry');
@@ -68,6 +70,8 @@ try {
   }
 
   function closeEditor() {
+    setupPassword.hidden = true;
+    emailLogin.reset();
     session?.controller.abort();
     session = undefined;
     editor.hidden = publishedCases.hidden = diagnostics.hidden = retry.hidden = true;
@@ -115,7 +119,7 @@ try {
 
   function rejectionMessage(response) {
     if (response.status === 403) return 'Доступ запрещён';
-    if (response.status === 401) return 'Сеанс недействителен. Войдите через Google ещё раз.';
+    if (response.status === 401) return 'Сеанс недействителен. Войдите ещё раз.';
     return '';
   }
 
@@ -135,6 +139,7 @@ try {
       if (response.status !== 200 || (await response.json())?.ok !== true) throw Error('verification-failed');
       if (!isCurrent(check)) return;
       check.granted = true;
+      setupPassword.hidden = !user.email;
       render();
       setStatus('Вход подтверждён: ' + user.email);
       editor.hidden = publishedCases.hidden = diagnostics.hidden = false;
@@ -250,15 +255,47 @@ try {
     login.hidden = Boolean(user);
     logout.hidden = !user;
     if (!user) {
-      setStatus(signedOutMessage || 'Войдите через Google, чтобы открыть кабинет.', Boolean(signedOutMessage));
+      setStatus(signedOutMessage || 'Доступ только для приглашённых пользователей.', Boolean(signedOutMessage));
       signedOutMessage = '';
     } else if (!signingOut) {
-      if (!user.emailVerified || !user.providerData.some(item => item.providerId === 'google.com')) {
-        void endSession('Требуется подтверждённый Google-аккаунт.');
+      if (!user.emailVerified || !user.providerData.some(item => ['google.com', 'password'].includes(item.providerId))) {
+        void endSession('Требуется аккаунт с подтверждённой почтой.');
       } else {
         void openSession(user);
       }
     }
+  });
+  const syncLogin = () => { emailLogin.hidden = login.hidden || login.disabled || Boolean(auth.currentUser); };
+  new MutationObserver(syncLogin).observe(login, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
+  emailLogin.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (login.disabled || signingOut || auth.currentUser) return;
+    const fields = emailLogin.elements;
+    login.disabled = true;
+    setStatus('Входим…');
+    try {
+      await sdk.signInWithEmailAndPassword(auth, fields.email.value.trim(), fields.password.value);
+    } catch (error) {
+      if (!auth.currentUser && !signingOut) setStatus(({
+        'auth/network-request-failed': 'Проверьте подключение и повторите вход.',
+        'auth/too-many-requests': 'Слишком много попыток. Попробуйте позже.'
+      })[error.code] || 'Вход не выполнен. Проверьте почту и пароль или войдите через Google.', true);
+    } finally {
+      fields.password.value = '';
+      login.disabled = false;
+    }
+  });
+  setupPassword.addEventListener('click', async () => {
+    const check = session;
+    if (!isGranted(check) || setupPassword.disabled) return;
+    setupPassword.disabled = true;
+    try {
+      auth.languageCode = 'ru';
+      await sdk.sendPasswordResetEmail(auth, check.user.email);
+      if (isGranted(check)) setStatus('Письмо для установки пароля отправлено на ' + check.user.email);
+    } catch {
+      if (isGranted(check)) setStatus('Не удалось отправить письмо. Повторите позже.', true);
+    } finally { setupPassword.disabled = false; }
   });
   login.disabled = false;
   login.addEventListener('click', async () => {

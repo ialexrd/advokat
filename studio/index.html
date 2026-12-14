@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../assets/inner.css">
 <link rel="stylesheet" href="../assets/shared-layout.css">
 <link rel="stylesheet" href="../assets/bento.css">
-<link rel="stylesheet" href="./studio.css?v=diagnostics">
+<link rel="stylesheet" href="./studio.css?v=password1">
 </head><body class="inner-page"><main class="studio studio-google">
   <section class="studio-panel studio-login" aria-labelledby="studio-title">
     <header class="studio-login-brand">
@@ -16,9 +16,15 @@
       <span>ADVokatvia Studio</span>
     </header>
     <h1 id="studio-title">Вход в кабинет</h1>
-    <p class="studio-login-description">Войдите через Google, чтобы открыть редактор судебной практики.</p>
+    <p class="studio-login-description">Используйте Google или почту и пароль своего аккаунта.</p>
     <p id="google-status" role="status">Загружается Firebase…</p>
-    <button id="google-login" type="button" class="ui-button ui-button--primary" disabled>Войти через Google</button>
+    <form id="email-login" hidden>
+      <label>Электронная почта<input type="email" name="email" autocomplete="username" required></label>
+      <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+      <button type="submit" class="ui-button ui-button--primary">Войти</button>
+    </form>
+    <button id="setup-password" type="button" class="ui-button ui-button--secondary" hidden>Задать пароль по почте</button>
+    <button id="google-login" type="button" class="ui-button ui-button--secondary" disabled>Войти через Google</button>
     <button id="google-retry" type="button" class="ui-button ui-button--primary" hidden>Повторить проверку</button>
     <button id="google-logout" type="button" class="ui-button ui-button--secondary" hidden>Выйти</button>
   </section>
@@ -56,4 +62,4 @@
     <button id="google-worker-check" type="button" class="ui-button ui-button--secondary">Проверить доступ к Worker</button>
     <p id="google-worker-status" role="status"></p>
   </details>
-</main><script type="module" src="./google-preview.mjs?v=server-access"></script></body></html>
+</main><script type="module" src="./google-preview.mjs?v=password1"></script></body></html>
