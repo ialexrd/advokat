@@ -52,3 +52,11 @@
 @media(max-width:1180px){.av .av-intro .pc-three>div{padding:16px;gap:10px}.av .av-intro b{font-size:20px}.av .av-lead .pc-copy{padding:20px 10px}.av .av-lead img{object-position:55% 10%}}
 @media(max-width:940px){.av .av-lead{grid-template-columns:100%}.av .av-lead img{position:static;grid-column:auto;grid-row:auto;height:auto;aspect-ratio:1.5;object-position:50% 6%}.av .av-intro .pc-three{grid-template-columns:100%}.av .av-lead p{max-width:none}}
 @media(max-width:680px){.av .av-intro h1{font-size:clamp(27px,8.5vw,42px)}.av .av-lead .av-role{font-size:18px}.av .av-lead .pc-copy{padding:10px 0}.av .av-lead img{aspect-ratio:1.12}.av .av-intro .pc-three>div{padding:14px}.av .av-intro .pc-btn{width:100%}}
+
+.av .av-principles h3{display:flex;align-items:center;gap:12px;text-wrap:wrap;overflow-wrap:anywhere}
+.av .av-principles .pc-icon{width:36px;height:36px;flex-shrink:0}
+@media(max-width:480px){
+  .av .av-principles>div{padding:16px}
+  .av .av-principles h3{font-size:clamp(16px,4.6vw,19px);gap:8px}
+  .av .av-principles .pc-icon{width:32px;height:32px}
+}
