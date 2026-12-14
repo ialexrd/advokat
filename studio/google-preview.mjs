@@ -108,13 +108,22 @@ try {
   async function verify(check) {
     const token = await check.user.getIdToken();
     if (!isCurrent(check)) return;
-    return fetch(workerUrl + '/verify', {
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    const timer = setTimeout(cancel, 10000);
+    check.controller.signal.addEventListener('abort', cancel);
+    try {
+      return await fetch(workerUrl + '/verify', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + token },
       credentials: 'omit',
       cache: 'no-store',
-      signal: AbortSignal.any([check.controller.signal, AbortSignal.timeout(10000)])
-    });
+      signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timer);
+      check.controller.signal.removeEventListener('abort', cancel);
+    }
   }
 
   function rejectionMessage(response) {
@@ -263,19 +272,37 @@ try {
   });
   const syncLogin = () => { emailLogin.hidden = login.hidden || login.disabled || Boolean(auth.currentUser); };
   new MutationObserver(syncLogin).observe(login, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
+  const reveal = document.getElementById('show-password');
+  const passwordInput = emailLogin.elements.password;
+  reveal.addEventListener('change', () => {
+    passwordInput.type = reveal.checked ? 'text' : 'password';
+  });
   emailLogin.addEventListener('submit', async event => {
     event.preventDefault();
     if (login.disabled || signingOut || auth.currentUser) return;
     const fields = emailLogin.elements;
+    reveal.checked = false;
+    passwordInput.type = 'password';
+    const extraSpaces = fields.password.value !== fields.password.value.trim();
     login.disabled = true;
     setStatus('Входим…');
     try {
       await sdk.signInWithEmailAndPassword(auth, fields.email.value.trim(), fields.password.value);
     } catch (error) {
-      if (!auth.currentUser && !signingOut) setStatus(({
+      if (auth.currentUser || signingOut) return;
+      const code = error.code || '';
+      const invalid = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(code);
+      if (invalid) {
+        setStatus(extraSpaces ? 'В начале или конце пароля есть пробел. Проверьте ввод.' : 'Почта или пароль не подошли. Проверьте раскладку, Caps Lock и сохранённый пароль.', true);
+        return;
+      }
+      setStatus(({
+        'auth/invalid-email': 'Проверьте адрес электронной почты.',
+        'auth/user-disabled': 'Вход для этого аккаунта отключён.',
+        'auth/internal-error': 'Ошибка Firebase. Попробуйте обновить браузер или сменить сеть (auth/internal-error).',
         'auth/network-request-failed': 'Проверьте подключение и повторите вход.',
         'auth/too-many-requests': 'Слишком много попыток. Попробуйте позже.'
-      })[error.code] || 'Вход не выполнен. Проверьте почту и пароль или войдите через Google.', true);
+      })[code] || 'Ошибка входа в Firebase. Код: ' + (/^auth\/[a-z-]+$/.test(code) ? code : 'неизвестен'), true);
     } finally {
       fields.password.value = '';
       login.disabled = false;
