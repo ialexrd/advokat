@@ -46,7 +46,7 @@ for (const bookingForm of document.querySelectorAll('#booking-form, #contact-boo
         body: JSON.stringify({
           name: fields.get('name').trim(),
           phone: fields.get('phone').trim(),
-          question: fields.get('question').trim(),
+          question: [fields.get('direction'), fields.get('question').trim()].filter(Boolean).join(' — '),
           consent: fields.has('consent')
         }),
         signal: AbortSignal.timeout(12000)

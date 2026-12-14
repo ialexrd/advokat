@@ -146,3 +146,9 @@
     justify-content: flex-start;
   }
 }
+
+@media (min-width:741px) and (max-width:1510px) {
+  .site-header nav>a.ui-button,.site-header nav .services-trigger.ui-button { --button-inline: 7px; font-size:14px; }
+  .site-header nav { gap:0; }
+}
+.site-header nav>a[href="/ceny/"][aria-current="page"] { text-decoration: underline; text-underline-offset: 7px; text-decoration-color: #dfb75a; }
