@@ -29,12 +29,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
+          fetch-depth: 0
           persist-credentials: false
       - name: Подготовить файлы сайта
         run: |
           set -eu
           mkdir _spaceweb
           cp -R ob-advokate ceny index.html 404.html favicon.png robots.txt sitemap.xml assets data praktika spasibo stati studio uslugi politics soglasie-na-analitiku _spaceweb/
+          python3 scripts/practice_dates.py _spaceweb/praktika/index.html
           python3 - <<'PY'
           from pathlib import Path
 
