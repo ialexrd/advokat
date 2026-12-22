@@ -59,6 +59,8 @@ jobs:
               previous = previous.split(marker, 1)[1].lstrip(b'\r\n')
           rules = Path('.htaccess').read_bytes()
           (site / '.htaccess').write_bytes(b'# BEGIN advokatvia redirects\n' + rules + marker + b'\n' + previous)
+          cookies = site / 'assets/cookie-consent.js'
+          cookies.write_bytes(cookies.read_bytes().replace(b'cookie-consent.css?v=5', b'cookie-consent.css?v=6'))
           old = b'https://ialexrd.github.io/advokat/'
           new = b'https://advokatvia.ru/'
           for path in [*site.rglob('*.html'), site / 'sitemap.xml']:
@@ -76,6 +78,7 @@ jobs:
                   html = re.sub(r'<a [^>]*>Об.адвокате</a>', lambda m: link + about, html, count=1)
                   content = html.encode('utf-8').replace(b'booking.js?v=lead-success-1', b'booking.js?v=quiz-lead-2').replace(b'header.css?v=slim-header', b'header.css?v=nav-ceny')
               content = content.replace(b'consultation.js?v=contact-consent', b'consultation.js?v=quiz-lead-2')
+              content = content.replace(b'cookie-consent.js?v=1', b'cookie-consent.js?v=2')
               path.write_bytes(content.replace(old, new))
           PY
       - name: Загрузить на SpaceWeb
