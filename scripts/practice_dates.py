@@ -42,7 +42,7 @@ def render(html, dates):
         day = stamp.date()
         label = f"{day.day} {MONTHS[day.month - 1]} {day.year}"
         tag = f'<time datetime="{day}" style="font-size:14px;color:#425b77;font-weight:400;opacity:0.8;white-space:nowrap;margin-left:auto">{label}</time>'
-        row = '<div style="display:flex;align-items:baseline;gap:2px 12px;flex-wrap:wrap">'
+        row = '<div style="display:flex;align-items:baseline;gap:2px 12px;flex-wrap:wrap;margin-bottom:12px">'
         card = card.replace("<small>", row + "<small>", 1)
         card = card.replace("</small>", "</small>" + tag + "</div>", 1)
         cards.append((stamp, card))
