@@ -31,7 +31,7 @@
 .cookie-consent__actions button:last-child { border-color: #202a35; background: #202a35; color: #fff; }
 .cookie-consent__actions button:hover { filter: brightness(.94); }
 .cookie-consent__actions button:focus-visible, .cookie-consent__links a:focus-visible, .cookie-consent__settings:focus-visible { outline: 3px solid #1e80dd; outline-offset: 3px; }
-.cookie-consent__settings { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.footer-meta .cookie-consent__settings { align-self: flex-start; margin: 0; padding: 0; min-height: 0; height: auto; appearance: none; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 @media (max-width: 600px) {
   .cookie-consent { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); width: calc(100% - 16px); max-height: calc(100dvh - 16px); padding: 0; border-radius: 11px; }
   .cookie-consent__panel { padding: 12px; border-radius: 11px; }
