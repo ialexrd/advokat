@@ -35,12 +35,6 @@
   const categories = ['scale', 'shield', 'document', 'court', 'check', 'chat'];
   const iconSprite = new URL('bento-icons.svg', document.currentScript.src);
   const svgNamespace = 'http://www.w3.org/2000/svg';
-  function telegramLink(contact = []) {
-    const responses = questions.flatMap(([question], index) => answers[index] ? [question + ' — ' + answers[index]] : []);
-    const message = ['Здравствуйте! Хочу обратиться за консультацией.', ...contact, ...responses];
-    return 'https://t.me/vary0707?text=' + encodeURIComponent(message.join('\n'));
-  }
-
   function render() {
     const finished = step === questions.length;
     const previousProgress = panel.querySelector('.quiz-progress');
@@ -49,7 +43,7 @@
     }
     get('quiz-back').hidden = !step;
     get('quiz-next').hidden = finished;
-    sendButton.hidden = !finished || Boolean(contactFields);
+    sendButton.hidden = true;
     if (skip) skip.hidden = finished;
     if (skip) {
       const progress = previousProgress || document.createElement('div');
@@ -87,10 +81,7 @@
       if (contactFields) {
         panel.append(contactFields);
       } else {
-        const note = document.createElement('p');
-        note.textContent = 'В Telegram откроется черновик. Можно добавить имя и контакт для ответа, затем нажать «Отправить».';
-        panel.append(note);
-        sendButton.href = telegramLink();
+        panel.append('Чтобы оставить заявку, воспользуйтесь формой записи внизу страницы.');
       }
     } else {
       const counter = document.createElement('small');
@@ -147,18 +138,35 @@
     panel.tabIndex = -1;
     panel.focus();
   }
-  get('quiz-form').onsubmit = event => {
+  get('quiz-form').onsubmit = async event => {
     event.preventDefault();
     if (step < questions.length) {
       if (answers[step]) move(1);
       return;
     }
     if (!contactFields || !validateBookingPhone(contactPhone)) return;
-    const fields = new FormData(event.currentTarget);
-    window.location.href = telegramLink([
-      'Имя: ' + fields.get('name').trim(),
-      'Телефон: ' + fields.get('phone').trim()
-    ]);
+    const form = event.currentTarget;
+    const button = get('quiz-contact-submit');
+    if (button.disabled) return;
+    const back = get('quiz-back');
+    let status = contactFields.querySelector('[role="status"]');
+    if (!status) {
+      status = document.createElement('p');
+      status.className = 'booking-note';
+      status.setAttribute('role', 'status');
+      contactFields.append(status);
+    }
+    const summary = questions.map(([question], i) =>
+      question + ' — ' + (answers[i] || 'Пропущено')
+    ).join('\n');
+    back.disabled = true;
+    try {
+      await submitLead(form, button, status, 'Квиз: ' + summary);
+    } catch {
+      status.textContent = 'Не удалось отправить заявку. Обновите страницу или позвоните адвокату.';
+    } finally {
+      back.disabled = false;
+    }
   };
   get('quiz-back').onclick = () => move(-1);
   if (skip) skip.onclick = () => {

@@ -32,6 +32,12 @@ for (const bookingForm of document.querySelectorAll('#booking-form, #contact-boo
   bookingForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled || !validateBookingPhone(bookingPhone)) return;
+    return submitLead(bookingForm, submit, status);
+  });
+}
+
+async function submitLead(bookingForm, submit, status, quizSummary) {
+    if (submit.disabled || !bookingForm.reportValidity()) return;
     if (location.protocol !== 'https:') {
       status.textContent = 'Для отправки заявки откройте сайт по защищённому адресу HTTPS.';
       return;
@@ -46,7 +52,7 @@ for (const bookingForm of document.querySelectorAll('#booking-form, #contact-boo
         body: JSON.stringify({
           name: fields.get('name').trim(),
           phone: fields.get('phone').trim(),
-          question: [fields.get('direction'), fields.get('question').trim()].filter(Boolean).join(' — '),
+          question: quizSummary ?? [fields.get('direction'), fields.get('question').trim()].filter(Boolean).join(' — '),
           consent: fields.has('consent')
         }),
         signal: AbortSignal.timeout(12000)
@@ -69,10 +75,9 @@ for (const bookingForm of document.querySelectorAll('#booking-form, #contact-boo
       window.location.assign(thankYouUrl.href);
     } catch {
       status.textContent = 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните адвокату.';
-    } finally {
+
       submit.disabled = false;
     }
-  });
 }
 
 if (new URLSearchParams(window.location.search).get('zapis') === '1') booking.showModal();
