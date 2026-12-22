@@ -24,8 +24,8 @@
     const fields = contactForm.querySelector('.contact-fields').cloneNode(true);
     const consent = contactForm.querySelector('.booking-consent').cloneNode(true);
     const consentInput = consent.querySelector('input[type="checkbox"]');
-    consentInput.defaultChecked = false;
-    consentInput.checked = false;
+    consentInput.defaultChecked = true;
+    consentInput.checked = true;
     const contactSubmit = contactForm.querySelector('button[type="submit"]').cloneNode(true);
     contactSubmit.id = 'quiz-contact-submit';
     contactFields.append(legend, fields, contactSubmit, consent);
